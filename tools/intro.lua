@@ -69,7 +69,7 @@ local THEMES = {
     pole = "3c3c54", poleLit = "6a6a84", head = "4a4a60", headLit = "fff3c4",
     shadow = "232238", outline = "121126", titleShadow = "05050c",
     star = { "34324f", "8d8ab0" },
-    blocks = { grass = "24522e", grassTop = "3a7a44", dirt = "4a3424", stone = "3a3a48", leaf = "2a5c33", leafDark = "1c4024", log = "4a3322", hills = "121a2c", flowerA = "b03838", flowerB = "c0a030" },
+    blocks = { grass = "2f6a3a", grassTop = "3a7a44", grassTop2 = "32693b", dirt = "4a3424", stone = "3a3a48", sand = "6a6248", water = "1a3a6a", waterTop = "2c5a8c", leaf = "2a5c33", leafDark = "1c4024", leafTop = "367a40", log = "4a3322", logTop = "6a5238", coal = "121216", iron = "6a5a48", flowerA = "b03838", flowerB = "c0a030" },
   },
   day = {
     sky = { "3f8fe0", "7fbdf0", "cfe8fb" }, flat = "5aa3e8", stars = 0, starTop = 0,
@@ -84,7 +84,7 @@ local THEMES = {
     shadow = "22304a", outline = "121a2e", titleShadow = "0d1830",
     star = { "34324f", "8d8ab0" },
     sun = { "fff6b0", "ffe066" },
-    blocks = { grass = "4fa04a", grassTop = "7ccf5a", dirt = "8a5a34", stone = "8d8d96", leaf = "3f9a3c", leafDark = "2f7a2e", log = "6b4a2c", hills = "6f9c8f", flowerA = "e04848", flowerB = "f0d048" },
+    blocks = { grass = "5fb14c", grassTop = "7ccf5a", grassTop2 = "6bbf4e", dirt = "8a5a34", stone = "8d8d96", sand = "e6d8a0", water = "3a7fd8", waterTop = "5aa0ea", leaf = "3f9a3c", leafDark = "2f7a2e", leafTop = "5ab84a", log = "6b4a2c", logTop = "a8865a", coal = "2a2a2e", iron = "c8a878", flowerA = "e04848", flowerB = "f0d048" },
   },
   sunset = {
     sky = { "2a1a4e", "c24a3a", "ffb35a" }, flat = "6a2a4a", stars = 0.25, starTop = 0.35,
@@ -99,7 +99,7 @@ local THEMES = {
     shadow = "3a1a2e", outline = "1a0e22", titleShadow = "1a0a18",
     star = { "4a3a5a", "b8a0c0" },
     sun = { "fff0a0", "ff9a3a" }, sunMove = 1,
-    blocks = { grass = "4a6a3a", grassTop = "8a9a4a", dirt = "6a4030", stone = "5a4a58", leaf = "4a6a38", leafDark = "34502a", log = "5a3a28", hills = "3a2448", flowerA = "d04040", flowerB = "e0b040" },
+    blocks = { grass = "6a7a3a", grassTop = "8a9a4a", grassTop2 = "7a8a40", dirt = "6a4030", stone = "5a4a58", sand = "b09a70", water = "3a4a7a", waterTop = "7a6a8a", leaf = "4a6a38", leafDark = "34502a", leafTop = "6a8a48", log = "5a3a28", logTop = "8a6a48", coal = "1a1420", iron = "9a7a5a", flowerA = "d04040", flowerB = "e0b040" },
   },
   sunrise = {
     sky = { "1a2a5e", "e07a8c", "ffd27a" }, flat = "2a3a6a", stars = 0.2, starTop = 0.35,
@@ -114,7 +114,7 @@ local THEMES = {
     shadow = "1e2a44", outline = "121a2e", titleShadow = "0a1020",
     star = { "3a4260", "b0b8d0" },
     sun = { "fff4b0", "ffb050" }, sunMove = -1,
-    blocks = { grass = "436a44", grassTop = "7a9a52", dirt = "5e4232", stone = "56505e", leaf = "3f6a3e", leafDark = "2c4c2c", log = "563a2a", hills = "34405c", flowerA = "d04848", flowerB = "e8c048" },
+    blocks = { grass = "5a7a44", grassTop = "7a9a52", grassTop2 = "6a8a48", dirt = "5e4232", stone = "56505e", sand = "a89a78", water = "3a5a8a", waterTop = "6a8aa8", leaf = "3f6a3e", leafDark = "2c4c2c", leafTop = "5a8a50", log = "563a2a", logTop = "806450", coal = "16141c", iron = "907860", flowerA = "d04848", flowerB = "e8c048" },
   },
 }
 local TH = THEMES[THEME] or THEMES.night
@@ -140,13 +140,14 @@ elseif DESIGN == "city" then
           maxD = 14 }
   end
 elseif DESIGN == "blocks" then
-  -- k values are block counts from the bottom edge; skyH sits 2 px under the lowest surface so the letters start hidden
+  -- front, mid, back are block-count ranges per depth row; skyH is where the letters start, just under the
+  -- lowest middle row top so they are hidden until they rise past the terrain
   if ORIENT == "landscape" then
-    D = { scale = 5, gap = 5, y0 = 10, moon = { cx = 292, cy = 24, r = 13 }, titleScale = 1, mode = "rise", skyH = 134 }
-    K = { block = 8, stripBlocks = 96, kMin = 6, kMax = 9, hillMin = 9, hillMax = 12, trunkMax = 3, minTreeTop = 88 }
+    D = { scale = 5, gap = 5, y0 = 10, moon = { cx = 292, cy = 24, r = 13 }, titleScale = 1, mode = "rise", skyH = 140 }
+    K = { block = 8, stripBlocks = 96, front = { 3, 5 }, mid = { 5, 7 }, back = { 7, 9 }, minTreeTop = 92, sunLift = 86 }
   else
-    D = { scale = 5, gap = 5, y0 = 95, moon = { cx = 222, cy = 50, r = 16 }, titleScale = 2, mode = "rise", skyH = 365 }
-    K = { block = 9, stripBlocks = 72, kMin = 13, kMax = 16, hillMin = 16, hillMax = 20, trunkMax = 4, minTreeTop = 226 }
+    D = { scale = 5, gap = 5, y0 = 95, moon = { cx = 222, cy = 50, r = 16 }, titleScale = 2, mode = "rise", skyH = 376 }
+    K = { block = 9, stripBlocks = 72, front = { 8, 11 }, mid = { 11, 14 }, back = { 14, 18 }, minTreeTop = 226, sunLift = 262 }
   end
 else
   DESIGN = "street"
@@ -1025,111 +1026,316 @@ City.far, City.near = cityFar, cityNear
 City.drawBuildings, City.drawGround, City.drawDashes, City.drawLamps = drawCityBuildings, drawCityGround, drawCityDashes, drawCityLamps
 end
 
--- blocks: blocky terrain scrolling right to left ---------------------------------
+-- blocks: 2.5D voxel terrain in three depth rows, scrolling right to left ---------
+-- Cabinet projection: 8x8 front face, a 4 row top face skewed 1 px right per row,
+-- and a 4 px right side face with the same skew, so faces never overlap between neighbours.
 local Blocks = {}
 do
-local BLK = {}
-local terrain = { cols = {}, hills = {} }
+local B = 8
+if K then B = K.block end
+local TOPH = 4
+local DEPTH_UP = 6
+local FOG = { [0] = 0, [1] = 0.2, [2] = 0.4 }
+local PAL = {}
+local rows = {}
+
 local function smoothTail(hs, n)
-  -- pull the last four columns toward the first so the strip tiles without a cliff
   local a = hs[n - 4]
   for i = 1, 4 do hs[n - 4 + i] = round(a + (hs[1] - a) * i / 4) end
 end
-if K then
-  for k, v in pairs(TH.blocks) do BLK[k] = hex(v) end
-  local n = K.stripBlocks
+
+local function genHeights(n, kMin, kMax)
   local hs = {}
-  local h = K.kMin + rnd(K.kMax - K.kMin + 1)
+  local h = kMin + rnd(kMax - kMin + 1)
   for c = 1, n do
     hs[c] = h
     local r = rnd(10)
     local step = 0
     if r < 3 then step = 1 elseif r < 6 then step = -1 elseif r == 9 then step = 2 * (rnd(2) * 2 - 1) end
-    h = clamp(h + step, K.kMin, K.kMax)
+    h = clamp(h + step, kMin, kMax)
   end
   smoothTail(hs, n)
-  local hh = {}
-  local hv = K.hillMin + rnd(K.hillMax - K.hillMin + 1)
-  for c = 1, n do
-    if c % 3 == 1 then hv = clamp(hv + rnd(3) - 1, K.hillMin, K.hillMax) end
-    hh[c] = hv
+  return hs
+end
+
+local function buildPalette(z)
+  local p = {}
+  for k, v in pairs(TH.blocks) do p[k] = mix(hex(v), SKY_HAZE, FOG[z]) end
+  p.dirtDark = mix(p.dirt, BLACK, 0.22); p.dirtLight = mix(p.dirt, WHITE, 0.12)
+  p.stoneDark = mix(p.stone, BLACK, 0.3); p.stoneLight = mix(p.stone, WHITE, 0.12)
+  p.grassSide = mix(p.grass, BLACK, 0.15)
+  p.sandDark = mix(p.sand, BLACK, 0.2); p.sandTop = mix(p.sand, WHITE, 0.15)
+  p.waterDark = mix(p.water, BLACK, 0.25); p.waterLine = mix(p.waterTop, WHITE, 0.35)
+  p.logDark = mix(p.log, BLACK, 0.3); p.logRing = mix(p.logTop, BLACK, 0.25)
+  p.leafSide = mix(p.leaf, BLACK, 0.25); p.leafDarkSide = mix(p.leafDark, BLACK, 0.3)
+  p.leafDarkTop = mix(p.leafTop, BLACK, 0.2)
+  p.bush = mix(p.log, BLACK, 0.15)
+  return p
+end
+
+local function buildRow(z, kMin, kMax)
+  local n = K.stripBlocks
+  local row = { h = genHeights(n, kMin, kMax), mat = {}, dirt = {}, prop = {}, trunk = {} }
+  for c = 1, n do row.mat[c] = "grass"; row.dirt[c] = 2 + hash(z, c, 1) % 2 end
+  if z == 0 then
+    local ponds = 1
+    if n >= 90 then ponds = 2 end
+    for p = 1, ponds do
+      local start = math.floor(n * (p - 0.5) / ponds) + rnd(8)
+      local width = 3 + rnd(4)
+      local base = row.h[start]
+      for c = start, start + width + 1 do
+        if c == start or c == start + width + 1 then row.h[c] = base; row.mat[c] = "sand"
+        else row.h[c] = base - 1; row.mat[c] = "water" end
+      end
+    end
   end
-  smoothTail(hh, n)
+  return row
+end
+
+local function placeProps(row, z)
+  local n = K.stripBlocks
   local nextTree = 2 + rnd(5)
   local nextTorch = 5 + rnd(4)
-  for c = 1, n do
-    local col = { h = hs[c], dirt = 2 + hash(c, 1, 1) % 2, prop = nil }
-    local top = H - col.h * K.block
-    if c >= nextTree then
-      local trunk = math.min(K.trunkMax, math.floor((top - K.minTreeTop) / K.block) - 2)
-      if trunk >= 2 and c < n - 1 and c > 1 then
-        col.prop = "tree"; col.trunk = trunk
-        nextTree = c + 6 + rnd(7)
-        if nextTorch == c then nextTorch = c + 1 end
+  local tallDone = false
+  local blocked = {}
+  for c = 2, n - 2 do
+    local top = H - row.h[c] * B - z * DEPTH_UP
+    local mat = row.mat[c]
+    local prop = nil
+    if mat == "grass" and c >= nextTree and not blocked[c] then
+      local allowed = math.floor((top - K.minTreeTop) / B) - 3
+      local trunk = math.min(3, allowed)
+      if trunk >= 1 then
+        if tallDone and trunk == 3 then trunk = 1 + hash(c, 4, 4) % 2 end
+        if trunk == 3 then tallDone = true end
+        prop = "tree"; row.trunk[c] = trunk
+        blocked[c + 1] = true
+        if row.prop[c - 1] and row.prop[c - 1] ~= "tree" then row.prop[c - 1] = nil end
+        nextTree = c + 7 + rnd(6)
+        if z > 0 then nextTree = c + 16 + rnd(10) end
       else
         nextTree = c + 1
       end
     end
-    if not col.prop and c >= nextTorch then
-      col.prop = "torch"
-      nextTorch = c + 9 + rnd(3)
+    if z == 0 and not blocked[c] then
+      if not prop and mat == "grass" and c >= nextTorch then prop = "torch"; nextTorch = c + 9 + rnd(3) end
+      if not prop and mat == "sand" and hash(c, 3, 3) % 3 == 0 then prop = "bush" end
+      if not prop and mat == "grass" then
+        local hsh = hash(c, 5, 5)
+        if hsh % 13 == 0 then prop = "flower" elseif hsh % 5 == 0 then prop = "tuft" end
+      end
     end
-    if not col.prop then
-      local hsh = hash(c, 5, 5)
-      if hsh % 13 == 0 then col.prop = "flower" elseif hsh % 5 == 0 then col.prop = "grass" end
-    end
-    terrain.cols[c] = col
-    terrain.hills[c] = hh[c]
+    row.prop[c] = prop
   end
 end
 
-local function shadeBlock(img, x, y, c)
-  local B = K.block
-  fillRect(img, x, y, B, B, c)
-  local dark = mix(c, BLACK, 0.3)
-  fillRect(img, x, y + B - 1, B, 1, dark)
-  fillRect(img, x + B - 1, y, 1, B, dark)
+if K then
+  for z = 0, 2 do PAL[z] = buildPalette(z) end
+  rows[0] = buildRow(0, K.front[1], K.front[2])
+  rows[1] = buildRow(1, K.mid[1], K.mid[2])
+  rows[2] = buildRow(2, K.back[1], K.back[2])
+  placeProps(rows[0], 0)
+  placeProps(rows[1], 1)
 end
 
-local function drawSpecks(img, x, y, base, seedA, seedB, count, amt)
-  local B = K.block
+-- faces --------------------------------------------------------------------------
+local function faceTop(img, x, y, c)
+  for r = 1, TOPH do fillRect(img, x + r, y - r, B, 1, c) end
+end
+
+local function faceSide(img, x, y, c)
+  for d = 0, TOPH - 1 do fillRect(img, x + B + d, y - d, 1, B, c) end
+end
+
+local function specks(img, x, y, c, L, seed, count, col)
   for i = 1, count do
-    local hsh = hash(seedA, seedB, i)
-    put(img, x + hsh % (B - 2), y + math.floor(hsh / 7) % (B - 2), mix(base, BLACK, amt))
+    local hsh = hash(c, L, seed + i)
+    put(img, x + hsh % (B - 1), y + math.floor(hsh / 9) % (B - 1), col)
   end
 end
 
-local function drawTree(img, sx, top, trunk, c)
-  local B = K.block
-  local bark = mix(BLK.log, BLACK, 0.25)
-  for t = 1, trunk do
-    local y = top - t * B
-    shadeBlock(img, sx, y, BLK.log)
-    fillRect(img, sx + 2, y, 1, B - 1, bark)
-    fillRect(img, sx + B - 3, y, 1, B - 1, mix(BLK.log, WHITE, 0.12))
+local function frontFace(img, x, y, mat, P, c, L)
+  local base
+  if mat == "grass" then
+    base = P.dirt
+    fillRect(img, x, y, B, B, P.dirt)
+    specks(img, x, y, c, L, 10, 3, P.dirtDark)
+    specks(img, x, y, c, L, 20, 1, P.dirtLight)
+    fillRect(img, x, y, B, 2, P.grass)
+    for i = 0, B - 1 do if hash(c, L, 60 + i) % 3 ~= 0 then put(img, x + i, y + 2, P.grass) end end
+  elseif mat == "dirt" then
+    base = P.dirt
+    fillRect(img, x, y, B, B, P.dirt)
+    specks(img, x, y, c, L, 10, 3, P.dirtDark)
+    specks(img, x, y, c, L, 20, 2, P.dirtLight)
+  elseif mat == "sand" then
+    base = P.sand
+    fillRect(img, x, y, B, B, P.sand)
+    specks(img, x, y, c, L, 10, 3, P.sandDark)
+  elseif mat == "water" then
+    base = nil
+    fillRect(img, x, y, B, B, P.water)
+    local hx = 1 + hash(c, L, 30) % (B - 3)
+    fillRect(img, x + hx, y + 2 + hash(c, L, 31) % 3, 2, 1, P.waterTop)
+    fillRect(img, x + (hx + 3) % (B - 2), y + B - 3, 2, 1, P.waterDark)
+  elseif mat == "log" then
+    base = P.log
+    fillRect(img, x, y, B, B, P.log)
+    fillRect(img, x + 1, y, 1, B, P.logDark)
+    fillRect(img, x + B - 3, y, 1, B, P.logDark)
+    fillRect(img, x + 4, y + 1 + hash(c, L, 35) % 4, 1, 2, P.logDark)
+  elseif mat == "leaf" or mat == "leafDark" then
+    base = P[mat]
+    fillRect(img, x, y, B, B, base)
+    specks(img, x, y, c, L, 40, 3, mix(base, BLACK, 0.25))
+    specks(img, x, y, c, L, 50, 2, mix(base, WHITE, 0.15))
+  else
+    base = P.stone
+    fillRect(img, x, y, B, B, P.stone)
+    if mat == "gravel" then
+      specks(img, x, y, c, L, 10, 5, P.stoneDark)
+      specks(img, x, y, c, L, 20, 4, P.stoneLight)
+    else
+      local hx, hy = 1 + hash(c, L, 70) % (B - 4), 1 + hash(c, L, 71) % (B - 3)
+      fillRect(img, x + hx, y + hy, 3, 1, P.stoneDark)
+      put(img, x + hx + 3, y + hy + 1, P.stoneDark)
+      fillRect(img, x + hash(c, L, 72) % (B - 2), y + hash(c, L, 73) % (B - 2), 2, 1, P.stoneLight)
+      if mat == "coal" then
+        for i = 1, 4 do
+          local hsh = hash(c, L, 80 + i)
+          fillRect(img, x + 1 + hsh % (B - 3), y + 1 + math.floor(hsh / 11) % (B - 3), 2, 1, P.coal)
+        end
+      elseif mat == "iron" then
+        for i = 1, 3 do
+          local hsh = hash(c, L, 85 + i)
+          fillRect(img, x + 1 + hsh % (B - 3), y + 1 + math.floor(hsh / 11) % (B - 3), 2, 1, P.iron)
+        end
+      end
+    end
   end
-  local ty = top - trunk * B
-  shadeBlock(img, sx - B, ty, BLK.leafDark)
-  shadeBlock(img, sx + B, ty, BLK.leafDark)
-  for dx = -1, 1 do shadeBlock(img, sx + dx * B, ty - B, BLK.leaf) end
-  shadeBlock(img, sx - B, ty - 2 * B, BLK.leafDark)
-  shadeBlock(img, sx, ty - 2 * B, BLK.leaf)
-  shadeBlock(img, sx + B, ty - 2 * B, BLK.leafDark)
-  if hash(c, 7, 7) % 2 == 0 then put(img, sx + B + 1, ty - 2 * B + 1, mix(BLK.leaf, WHITE, 0.2)) end
+  if base then
+    local edge = mix(base, BLACK, 0.16)
+    fillRect(img, x, y + B - 1, B, 1, edge)
+    fillRect(img, x + B - 1, y, 1, B, edge)
+  end
+end
+
+local function sideFace(img, x, y, mat, P)
+  local col
+  if mat == "grass" then col = P.dirtDark
+  elseif mat == "dirt" then col = P.dirtDark
+  elseif mat == "sand" then col = P.sandDark
+  elseif mat == "water" then col = P.waterDark
+  elseif mat == "log" then col = P.logDark
+  elseif mat == "leaf" then col = P.leafSide
+  elseif mat == "leafDark" then col = P.leafDarkSide
+  else col = P.stoneDark end
+  faceSide(img, x, y, col)
+  if mat == "grass" then
+    for d = 0, TOPH - 1 do fillRect(img, x + B + d, y - d, 1, 2, P.grassSide) end
+  end
+end
+
+local function topFace(img, x, y, mat, P, c, f)
+  if mat == "grass" then
+    faceTop(img, x, y, P.grassTop)
+    for i = 1, 5 do
+      local hsh = hash(c, 90, i)
+      local r = 1 + hsh % TOPH
+      put(img, x + r + hsh % (B - 1), y - r, P.grassTop2)
+    end
+  elseif mat == "sand" then
+    faceTop(img, x, y, P.sandTop)
+  elseif mat == "water" then
+    faceTop(img, x, y, P.waterTop)
+    local r = 2
+    if math.floor((f - 1) / 15) % 2 == 1 then r = 3 end
+    fillRect(img, x + r + 1, y - r, B - 3, 1, P.waterLine)
+  elseif mat == "log" then
+    faceTop(img, x, y, P.logTop)
+    fillRect(img, x + 4, y - 2, B - 5, 1, P.logRing)
+    put(img, x + 3, y - 3, P.logRing)
+  elseif mat == "leaf" then
+    faceTop(img, x, y, P.leafTop)
+  elseif mat == "leafDark" then
+    faceTop(img, x, y, P.leafDarkTop)
+  elseif mat == "dirt" then
+    faceTop(img, x, y, P.dirtLight)
+  else
+    faceTop(img, x, y, P.stoneLight)
+  end
+end
+
+local function cube(img, x, y, mat, P, c, L, f)
+  frontFace(img, x, y, mat, P, c, L)
+  sideFace(img, x, y, mat, P)
+  topFace(img, x, y, mat, P, c, f)
+end
+
+-- terrain ------------------------------------------------------------------------
+local function subMat(row, c, L, h)
+  if L == h then return row.mat[c] end
+  if row.mat[c] == "water" and L == h - 1 then return "sand" end
+  if L >= h - row.dirt[c] then return "dirt" end
+  local hsh = hash(c, L, 90)
+  if hsh % 25 == 0 then return "iron" end
+  if hsh % 12 == 0 then return "coal" end
+  if hsh % 17 == 0 then return "gravel" end
+  return "stone"
+end
+
+local function drawColumn(img, z, row, c, sx, f)
+  local P = PAL[z]
+  local h = row.h[c]
+  local hn = row.h[c % K.stripBlocks + 1]
+  local yShift = z * DEPTH_UP
+  for L = 1, h do
+    frontFace(img, sx, H - L * B - yShift, subMat(row, c, L, h), P, c, L)
+  end
+  for L = hn + 1, h do
+    sideFace(img, sx, H - L * B - yShift, subMat(row, c, L, h), P)
+  end
+  topFace(img, sx, H - h * B - yShift, row.mat[c], P, c, f)
+end
+
+-- props ---------------------------------------------------------------------------
+local LEAVES = {
+  { { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 0, 2 } },
+  { { -1, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { 0, 2 }, { 1, 2 } },
+  { { -1, 0 }, { 0, 0 }, { 1, 0 }, { -1, 1 }, { 0, 1 }, { 1, 1 }, { -1, 2 }, { 0, 2 } },
+}
+
+local function drawTree(img, z, c, sx, top, trunk, f)
+  local P = PAL[z]
+  for t = 1, trunk do cube(img, sx, top - t * B, "log", P, c, 100 + t, f) end
+  local layout = LEAVES[1 + hash(c, 6, 6) % #LEAVES]
+  local base = top - trunk * B
+  for lvl = 0, 2 do
+    for _, l in ipairs(layout) do
+      if l[2] == lvl then
+        local mat = "leaf"
+        if l[1] == 0 and lvl == 1 then mat = "leafDark" end
+        cube(img, sx + l[1] * B, base - lvl * B, mat, P, c + l[1], 200 + lvl, f)
+      end
+    end
+  end
 end
 
 local function drawTorch(img, lights, sx, top, f)
-  local B = K.block
-  local x = sx + math.floor(B / 2) - 1
-  fillRect(img, x, top - 4, 1, 4, BLK.log)
+  local P = PAL[0]
+  local x = sx + math.floor(B / 2) + 1
+  local base = top - 2
+  fillRect(img, x, base - 4, 1, 4, P.log)
+  put(img, x + 1, base - 1, P.logDark)
   local orange, yellow = hex("ffb340"), hex("ffe890")
   if math.floor((f - 1) / 8) % 2 == 0 then
-    put(img, x, top - 6, yellow); put(img, x + 1, top - 6, orange)
-    put(img, x, top - 5, orange); put(img, x + 1, top - 5, orange)
+    put(img, x, base - 6, yellow); put(img, x + 1, base - 6, orange)
+    put(img, x, base - 5, orange); put(img, x + 1, base - 5, orange)
   else
-    put(img, x, top - 7, yellow)
-    put(img, x, top - 6, orange); put(img, x + 1, top - 6, yellow)
-    put(img, x, top - 5, orange); put(img, x + 1, top - 5, orange)
+    put(img, x, base - 7, yellow)
+    put(img, x, base - 6, orange); put(img, x + 1, base - 6, yellow)
+    put(img, x, base - 5, orange); put(img, x + 1, base - 5, orange)
   end
   for yy = -8, 8 do
     for xx = -8, 8 do
@@ -1137,89 +1343,143 @@ local function drawTorch(img, lights, sx, top, f)
       if q <= 64 then
         local a = 28
         if q <= 20 then a = 60 end
-        put(lights, x + xx, top - 5 + yy, rgba(255, 190, 90, a))
+        put(lights, x + xx, base - 5 + yy, rgba(255, 190, 90, a))
       end
     end
   end
   for yy = -2, 2 do
     for xx = -11, 11 do
-      if (xx * xx) / 121 + (yy * yy) / 4 <= 1 then put(lights, x + xx, top + yy, rgba(255, 200, 110, 35)) end
+      if (xx * xx) / 121 + (yy * yy) / 4 <= 1 then put(lights, x + xx, top - 1 + yy, rgba(255, 200, 110, 35)) end
     end
   end
 end
 
-local function drawTuft(img, sx, top)
-  local B = K.block
-  local x = sx + math.floor(B / 2) - 1
-  put(img, x, top - 2, BLK.grassTop); put(img, x + 2, top - 2, BLK.grassTop)
-  put(img, x, top - 1, BLK.grassTop); put(img, x + 1, top - 1, BLK.grassTop); put(img, x + 2, top - 1, BLK.grassTop)
-  put(img, x + 1, top - 3, BLK.grassTop)
+local function drawTuft(img, z, sx, top)
+  local P = PAL[z]
+  local x = sx + math.floor(B / 2)
+  local y = top - 2
+  put(img, x, y - 1, P.grass); put(img, x + 2, y - 1, P.grass)
+  put(img, x, y - 2, P.grassTop2); put(img, x + 1, y - 2, P.grass); put(img, x + 2, y - 2, P.grassTop2)
+  put(img, x + 1, y - 3, P.grass)
 end
 
-local function drawFlower(img, sx, top, c)
-  local B = K.block
-  local x = sx + math.floor(B / 2) - 1
-  fillRect(img, x + 1, top - 3, 1, 3, BLK.grassTop)
-  local head = BLK.flowerA
-  if hash(c, 9, 9) % 2 == 0 then head = BLK.flowerB end
-  fillRect(img, x, top - 5, 2, 2, head)
-  put(img, x + 1, top - 5, mix(head, WHITE, 0.3))
+local function drawFlower(img, z, c, sx, top)
+  local P = PAL[z]
+  local x = sx + math.floor(B / 2)
+  local y = top - 2
+  fillRect(img, x + 1, y - 3, 1, 3, P.grass)
+  local head = P.flowerA
+  if hash(c, 9, 9) % 2 == 0 then head = P.flowerB end
+  fillRect(img, x, y - 5, 2, 2, head)
+  put(img, x + 1, y - 5, mix(head, WHITE, 0.3))
 end
 
-local function drawTerrainColumn(img, lights, c, sx, f)
-  local B = K.block
-  local col = terrain.cols[c]
-  local top = H - col.h * B
-  for row = 0, col.h - 1 do
-    local y = top + row * B
-    if row == 0 then
-      shadeBlock(img, sx, y, BLK.grass)
-      fillRect(img, sx, y, B - 1, 2, BLK.grassTop)
-      put(img, sx + hash(c, 2, 2) % (B - 1), y + 2, BLK.grassTop)
-    elseif row <= col.dirt then
-      shadeBlock(img, sx, y, BLK.dirt)
-      drawSpecks(img, sx, y, BLK.dirt, c, row, 3, 0.25)
-    else
-      shadeBlock(img, sx, y, BLK.stone)
-      drawSpecks(img, sx, y, BLK.stone, c, row, 2, 0.22)
-      put(img, sx + 1 + hash(c, row, 40) % (B - 3), y + 1 + hash(c, row, 41) % (B - 3), mix(BLK.stone, WHITE, 0.12))
-    end
-  end
-  if col.prop == "tree" then drawTree(img, sx, top, col.trunk, c)
-  elseif col.prop == "torch" then
-    if LAMPS_ON then drawTorch(img, lights, sx, top, f) else drawTuft(img, sx, top) end
-  elseif col.prop == "grass" then drawTuft(img, sx, top)
-  elseif col.prop == "flower" then drawFlower(img, sx, top, c) end
+local function drawBush(img, z, sx, top)
+  local P = PAL[z]
+  local x = sx + math.floor(B / 2)
+  local y = top - 2
+  put(img, x, y - 1, P.bush); put(img, x, y - 2, P.bush)
+  put(img, x - 1, y - 3, P.bush); put(img, x + 1, y - 3, P.bush); put(img, x, y - 3, P.bush)
+  put(img, x - 2, y - 4, P.bush); put(img, x + 2, y - 4, P.bush)
 end
 
-local function drawTerrain(img, lights, offset, f)
-  local B = K.block
-  local strip = K.stripBlocks * B
-  for c = 1, K.stripBlocks do
-    for k = -1, 1 do
-      local sx = (c - 1) * B - offset + k * strip
-      if sx + 2 * B > 0 and sx - B < W then drawTerrainColumn(img, lights, c, sx, f) end
-    end
-  end
+local function drawProps(img, lights, z, row, c, sx, f)
+  local prop = row.prop[c]
+  if not prop then return end
+  local top = H - row.h[c] * B - z * DEPTH_UP
+  if prop == "tree" then drawTree(img, z, c, sx, top, row.trunk[c], f)
+  elseif prop == "torch" then
+    if LAMPS_ON and lights then drawTorch(img, lights, sx, top, f) else drawTuft(img, z, sx, top) end
+  elseif prop == "tuft" then drawTuft(img, z, sx, top)
+  elseif prop == "flower" then drawFlower(img, z, c, sx, top)
+  elseif prop == "bush" then drawBush(img, z, sx, top) end
 end
 
-local function drawHills(img, offset)
-  local B = K.block
-  local strip = K.stripBlocks * B
-  local edge = mix(BLK.hills, WHITE, 0.1)
-  for c = 1, K.stripBlocks do
-    for k = -1, 1 do
-      local sx = (c - 1) * B - offset + k * strip
-      if sx + B > 0 and sx < W then
-        local top = H - terrain.hills[c] * B
-        fillRect(img, sx, top, B, H - top, BLK.hills)
-        fillRect(img, sx, top, B, 1, edge)
+local function drawRow(img, lights, z, offset, f)
+  local row = rows[z]
+  local n = K.stripBlocks
+  local strip = n * B
+  for pass = 1, 2 do
+    for c = 1, n do
+      for k = -1, 1 do
+        local sx = (c - 1) * B - offset + k * strip
+        if sx + 2 * B + TOPH > 0 and sx - 2 * B < W then
+          if pass == 1 then drawColumn(img, z, row, c, sx, f) else drawProps(img, lights, z, row, c, sx, f) end
+        end
       end
     end
   end
 end
-Blocks.drawTerrain = drawTerrain
-Blocks.drawHills = drawHills
+
+-- sky: square sun and moon, flat blocky clouds -------------------------------------
+local clouds = {}
+if K and TH.clouds then
+  local n = 5
+  if ORIENT == "portrait" then n = 6 end
+  local maxY = math.floor(SKY_H * 0.35)
+  for i = 1, n do
+    local w = 24 + rnd(25)
+    clouds[i] = { x = rnd(W + 60), y = 4 + rnd(math.max(6, maxY)), w = w, w2 = math.floor(w * 0.5) + rnd(6), dx2 = 4 + rnd(math.max(1, w - 14)) }
+  end
+end
+
+local function drawClouds(img, f)
+  if #clouds == 0 then return end
+  local c1, c2 = hex(TH.cloud[1]), hex(TH.cloud[2])
+  local off = math.floor((f - 1) / 6)
+  for _, c in ipairs(clouds) do
+    local span = W + c.w + 60
+    local x = ((c.x - off) % span) - (c.w + 30)
+    fillRect(img, x, c.y, c.w, 3, c1)
+    fillRect(img, x, c.y + 3, c.w, 1, c2)
+    fillRect(img, x + c.dx2, c.y - 3, c.w2, 3, c1)
+  end
+end
+
+local function blockSunPos(f)
+  local cx, cy, r, core, edge = sunPos(f)
+  if TH.sunMove then
+    local t = (f - 1) / (FRAMES - 1)
+    local lift = K.sunLift
+    if TH.sunMove > 0 then cy = round(lift + 8 * t) else cy = round(lift + 14 - 12 * t) end
+  end
+  return cx, cy, r, core, edge
+end
+
+local function drawSky(img, f)
+  if TH.celestial == "moon" then
+    local r = moonRadius(f)
+    if r <= 0 then return end
+    local cx, cy = MOON.cx, MOON.cy
+    fillRect(img, cx - r - 1, cy - r - 1, 2 * r + 2, 2 * r + 2, mix(MOON_SHADE, BLACK, 0.4))
+    fillRect(img, cx - r, cy - r, 2 * r, 2 * r, MOON_FILL)
+    for y = cy - r, cy + r - 1 do
+      for x = cx - r, cx + r - 1 do
+        if (x - cx) + (y - cy) > r * 0.45 then put(img, x, y, MOON_SHADE) end
+      end
+    end
+    if r == MOON.r then
+      fillRect(img, cx - r + 3, cy - r + 3, 2, 2, MOON_CRATER)
+      fillRect(img, cx + 1, cy - 3, 3, 2, MOON_CRATER)
+      fillRect(img, cx - r + 5, cy + 3, 2, 2, MOON_CRATER)
+    end
+  else
+    local cx, cy, r, core, edge = blockSunPos(f)
+    if TH.sunMove then
+      for k = 3, 1, -1 do
+        local d = r + 1 + k * 2
+        fillRect(img, cx - d, cy - d, 2 * d, 2 * d, withAlpha(edge, 22))
+      end
+    end
+    fillRect(img, cx - r - 1, cy - r - 1, 2 * r + 2, 2 * r + 2, mix(edge, BLACK, 0.3))
+    fillRect(img, cx - r, cy - r, 2 * r, 2 * r, edge)
+    fillRect(img, cx - r + 2, cy - r + 2, 2 * r - 4, 2 * r - 4, core)
+  end
+end
+
+Blocks.drawRow = drawRow
+Blocks.drawClouds = drawClouds
+Blocks.drawSky = drawSky
 end
 
 -- build sprite ----------------------------------------------------------------
@@ -1243,8 +1503,8 @@ elseif R then
   nearLayer = sprite:newLayer(); nearLayer.name = "city"
   lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
 elseif K then
-  farLayer = sprite:newLayer(); farLayer.name = "hills"
-  nearLayer = sprite:newLayer(); nearLayer.name = "terrain"
+  farLayer = sprite:newLayer(); farLayer.name = "terrain-back"
+  nearLayer = sprite:newLayer(); nearLayer.name = "terrain-front"
   lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
 end
 
@@ -1263,9 +1523,10 @@ local bgBase = buildBg()
 for f = 1, FRAMES do
   local mask = buildMask(f)
   local bg = bgBase:clone()
-  drawClouds(bg, f)
+  if K then Blocks.drawClouds(bg, f) else drawClouds(bg, f) end
   drawStars(bg, f)
-  local sky = Image(W, H, ColorMode.RGB); drawCelestial(sky, f)
+  local sky = Image(W, H, ColorMode.RGB)
+  if K then Blocks.drawSky(sky, f) else drawCelestial(sky, f) end
   local sh = Image(W, H, ColorMode.RGB); drawShadow(sh, mask)
   local lt = Image(W, H, ColorMode.RGB); drawLetters(lt, mask, f)
   local sn = Image(W, H, ColorMode.RGB); drawShine(sn, mask, f)
@@ -1306,11 +1567,13 @@ for f = 1, FRAMES do
     setCel(nearLayer, f, city)
     setCel(lightsLayer, f, lights)
   elseif K then
-    local hills = Image(W, H, ColorMode.RGB); Blocks.drawHills(hills, math.floor((f - 1) / 2))
+    local far = Image(W, H, ColorMode.RGB)
+    Blocks.drawRow(far, nil, 2, math.floor((f - 1) / 3), f)
+    Blocks.drawRow(far, nil, 1, math.floor((f - 1) / 2), f)
     local ground = Image(W, H, ColorMode.RGB)
     local lights = Image(W, H, ColorMode.RGB)
-    Blocks.drawTerrain(ground, lights, f - 1, f)
-    setCel(farLayer, f, hills)
+    Blocks.drawRow(ground, lights, 0, f - 1, f)
+    setCel(farLayer, f, far)
     setCel(nearLayer, f, ground)
     setCel(lightsLayer, f, lights)
   end

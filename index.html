@@ -25,10 +25,10 @@
     line-height: 1.5;
   }
   header {
-    padding: 36px 24px 20px;
+    padding: 36px 24px 0;
     border-bottom: 2px solid var(--line);
   }
-  h1, h2 {
+  h1, h2, h3 {
     font-family: "Press Start 2P", "Courier New", monospace;
     font-weight: normal;
     letter-spacing: 1px;
@@ -36,8 +36,26 @@
   h1 { font-size: 22px; margin: 0 0 12px; color: #fff; }
   h1 span { color: var(--blue); }
   h2 { font-size: 13px; margin: 40px 0 16px; color: var(--muted); }
-  header p { margin: 0; color: var(--muted); max-width: 720px; }
+  h3 { font-size: 11px; margin: 28px 0 12px; color: #fff; }
+  header p { margin: 0 0 18px; color: var(--muted); max-width: 720px; }
+  nav.tabs { display: flex; gap: 4px; }
+  nav.tabs button {
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 12px 16px;
+    background: transparent;
+    color: var(--muted);
+    border: 0;
+    border-bottom: 3px solid transparent;
+    margin-bottom: -2px;
+    cursor: pointer;
+  }
+  nav.tabs button:hover { color: #fff; }
+  nav.tabs button.active { color: #fff; border-bottom-color: var(--blue); }
   main { padding: 0 24px 60px; max-width: 1400px; margin: 0 auto; }
+  section.tab { display: none; }
+  section.tab.active { display: block; }
   .grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
@@ -56,7 +74,6 @@
     aspect-ratio: 16 / 9;
     object-fit: contain;
   }
-  .card.portrait video { aspect-ratio: 16 / 9; }
   .card .meta { padding: 12px 14px; }
   .card .name { font-family: "Press Start 2P", "Courier New", monospace; font-size: 10px; color: #fff; word-break: break-all; line-height: 1.7; }
   .tags { margin: 8px 0 6px; display: flex; flex-wrap: wrap; gap: 6px; }
@@ -66,15 +83,15 @@
   .tag.theme-sunset { border-color: #c24a3a; }
   .tag.theme-sunrise { border-color: #e07a8c; }
   .small { color: var(--muted); font-size: 12px; }
-  .small a { color: var(--blue); text-decoration: none; }
+  .small a, a.plain { color: var(--blue); text-decoration: none; }
   .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-  .screen {
+  .screen, .box {
     background: var(--panel);
     border: 1px solid var(--line);
     border-radius: 6px;
     padding: 16px;
   }
-  .screen a.open {
+  .screen a.open, a.btn {
     display: inline-block;
     margin: 6px 8px 6px 0;
     padding: 6px 12px;
@@ -85,77 +102,138 @@
     text-decoration: none;
     font-size: 13px;
   }
-  .screen a.open:hover { border-color: var(--blue); }
+  .screen a.open:hover, a.btn:hover { border-color: var(--blue); }
   code { background: #1a1a2e; padding: 1px 6px; border-radius: 3px; font-size: 13px; }
   ul.plain { padding-left: 18px; color: #cfd3e6; }
   ul.plain li { margin: 4px 0; }
   .empty { color: var(--muted); }
+  .pixel { image-rendering: pixelated; image-rendering: crisp-edges; }
+  .character { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: start; }
+  .character .box img { display: block; max-width: 100%; }
+  .character .box .cap { margin-top: 10px; }
+  .sheet-wrap { overflow-x: auto; background: #000; padding: 12px; border-radius: 4px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .swatch { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cfd3e6; }
+  .swatch i { display: inline-block; width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
+  .swatch code { font-size: 11px; }
 </style>
 </head>
 <body>
 <header>
   <h1>PIXEL<span>ART</span></h1>
   <p>Generated pixel art assets. Intros without text are the reusable library, per video renders live in their own folder. Hover a card to play it.</p>
+  <nav class="tabs" id="tabs">
+    <button data-tab="intros" class="active">INTROS</button>
+    <button data-tab="screens">STREAM SCREENS</button>
+    <button data-tab="character">CHARACTER</button>
+  </nav>
 </header>
 <main>
-  <h2>STREAM SCREENS</h2>
-  <div class="screens">
-    <div class="screen">
-      <strong>Starting soon</strong>
-      <div class="small">Countdown with <code>?until=21:30</code>.</div>
-      <a class="open" href="web/screens/starting-soon.html" target="_blank">Open</a>
-      <a class="open" href="web/screens/starting-soon.html?theme=night" target="_blank">Night</a>
-      <a class="open" href="web/screens/starting-soon.html?theme=day" target="_blank">Day</a>
-      <a class="open" href="web/screens/starting-soon.html?theme=sunset" target="_blank">Sunset</a>
-      <a class="open" href="web/screens/starting-soon.html?theme=sunrise" target="_blank">Sunrise</a>
-    </div>
-    <div class="screen">
-      <strong>Be right back</strong>
-      <div class="small">Countdown with <code>?until=HH:MM</code> shows BACK IN.</div>
-      <a class="open" href="web/screens/brb.html" target="_blank">Open</a>
-      <a class="open" href="web/screens/brb.html?theme=night" target="_blank">Night</a>
-      <a class="open" href="web/screens/brb.html?theme=day" target="_blank">Day</a>
-      <a class="open" href="web/screens/brb.html?theme=sunset" target="_blank">Sunset</a>
-      <a class="open" href="web/screens/brb.html?theme=sunrise" target="_blank">Sunrise</a>
-    </div>
-    <div class="screen">
-      <strong>Stream offline</strong>
-      <div class="small">Add <code>?sub=BACK TOMORROW 7PM</code> for a line under the clock.</div>
-      <a class="open" href="web/screens/offline.html" target="_blank">Open</a>
-      <a class="open" href="web/screens/offline.html?theme=night" target="_blank">Night</a>
-      <a class="open" href="web/screens/offline.html?theme=day" target="_blank">Day</a>
-      <a class="open" href="web/screens/offline.html?theme=sunset" target="_blank">Sunset</a>
-      <a class="open" href="web/screens/offline.html?theme=sunrise" target="_blank">Sunrise</a>
-    </div>
-  </div>
-  <p class="small" style="margin-top:14px">
-    Theme follows the real time of day (sunrise and sunset for Toronto, browser timezone). Params:
-    <code>theme=night|day|sunset|sunrise</code> forces one,
-    <code>tz=America/Toronto</code> forces a timezone,
-    <code>clock=12|24|off</code>,
-    <code>label=TEXT</code>,
-    <code>sub=TEXT</code>,
-    <code>until=HH:MM</code> countdown,
-    <code>logo=0</code> hides ARASH.
-    OBS: Browser Source, 1920 x 1080, point it at the file or the GitHub Pages URL. Details in <a href="prompts/stream-screens.md">prompts/stream-screens.md</a>.
-  </p>
+  <section class="tab active" id="tab-intros">
+    <h2>LIBRARY</h2>
+    <div class="grid" id="library"></div>
 
-  <h2>LIBRARY</h2>
-  <div class="grid" id="library"></div>
+    <h2>VIDEOS</h2>
+    <div class="grid" id="videos"></div>
 
-  <h2>VIDEOS</h2>
-  <div class="grid" id="videos"></div>
+    <h2>PROMPTS</h2>
+    <ul class="plain">
+      <li><a href="prompts/arash-intro.md" class="small">prompts/arash-intro.md</a> <span class="small">intro settings and rules</span></li>
+      <li><a href="prompts/stream-screens.md" class="small">prompts/stream-screens.md</a> <span class="small">OBS setup and day cycle</span></li>
+      <li><a href="prompts/character.md" class="small">prompts/character.md</a> <span class="small">pixel character files and edits</span></li>
+    </ul>
+    <p class="small" id="generated"></p>
+  </section>
 
-  <h2>PROMPTS</h2>
-  <ul class="plain">
-    <li><a href="prompts/arash-intro.md" class="small">prompts/arash-intro.md</a> <span class="small">intro settings and rules</span></li>
-    <li><a href="prompts/stream-screens.md" class="small">prompts/stream-screens.md</a> <span class="small">OBS setup and day cycle</span></li>
-  </ul>
-  <p class="small" id="generated"></p>
+  <section class="tab" id="tab-screens">
+    <h2>STREAM SCREENS</h2>
+    <div class="screens">
+      <div class="screen">
+        <strong>Starting soon</strong>
+        <div class="small">Countdown with <code>?until=21:30</code>.</div>
+        <a class="open" href="web/screens/starting-soon.html" target="_blank">Open</a>
+        <a class="open" href="web/screens/starting-soon.html?theme=night" target="_blank">Night</a>
+        <a class="open" href="web/screens/starting-soon.html?theme=day" target="_blank">Day</a>
+        <a class="open" href="web/screens/starting-soon.html?theme=sunset" target="_blank">Sunset</a>
+        <a class="open" href="web/screens/starting-soon.html?theme=sunrise" target="_blank">Sunrise</a>
+      </div>
+      <div class="screen">
+        <strong>Be right back</strong>
+        <div class="small">Countdown with <code>?until=HH:MM</code> shows BACK IN.</div>
+        <a class="open" href="web/screens/brb.html" target="_blank">Open</a>
+        <a class="open" href="web/screens/brb.html?theme=night" target="_blank">Night</a>
+        <a class="open" href="web/screens/brb.html?theme=day" target="_blank">Day</a>
+        <a class="open" href="web/screens/brb.html?theme=sunset" target="_blank">Sunset</a>
+        <a class="open" href="web/screens/brb.html?theme=sunrise" target="_blank">Sunrise</a>
+      </div>
+      <div class="screen">
+        <strong>Stream offline</strong>
+        <div class="small">Add <code>?sub=BACK TOMORROW 7PM</code> for a line under the clock.</div>
+        <a class="open" href="web/screens/offline.html" target="_blank">Open</a>
+        <a class="open" href="web/screens/offline.html?theme=night" target="_blank">Night</a>
+        <a class="open" href="web/screens/offline.html?theme=day" target="_blank">Day</a>
+        <a class="open" href="web/screens/offline.html?theme=sunset" target="_blank">Sunset</a>
+        <a class="open" href="web/screens/offline.html?theme=sunrise" target="_blank">Sunrise</a>
+      </div>
+    </div>
+    <p class="small" style="margin-top:14px">
+      Theme follows the real time of day (sunrise and sunset for Toronto, browser timezone). Params:
+      <code>theme=night|day|sunset|sunrise</code> forces one,
+      <code>tz=America/Toronto</code> forces a timezone,
+      <code>clock=12|24|off</code>,
+      <code>label=TEXT</code>,
+      <code>sub=TEXT</code>,
+      <code>until=HH:MM</code> countdown,
+      <code>logo=0</code> hides ARASH.
+      OBS: Browser Source, 1920 x 1080, point it at the file or the GitHub Pages URL. Details in <a href="prompts/stream-screens.md">prompts/stream-screens.md</a>.
+    </p>
+  </section>
+
+  <section class="tab" id="tab-character">
+    <h2>CHARACTER</h2>
+    <p class="small">Pixel version of Arash, drawn by hand in <code>tools/character.lua</code> from the photos. Re-render with <code>tools/character.ps1</code>. Notes in <a href="prompts/character.md">prompts/character.md</a>.</p>
+    <div class="character">
+      <div class="box">
+        <h3>BUST 48x48</h3>
+        <img class="pixel" src="assets/character/bust@8x.png" width="384" height="384" alt="Pixel bust portrait">
+        <div class="small cap">Shown at 8x. 1x file: <a href="assets/character/bust.png" download>bust.png</a> (transparent background).</div>
+      </div>
+      <div class="box">
+        <h3>ON PANEL 56x56</h3>
+        <img class="pixel" src="assets/character/bust-panel@8x.png" width="448" height="448" alt="Pixel bust on a dark panel">
+        <div class="small cap">Dark rounded panel version for avatars and cards. <a href="assets/character/bust-panel@8x.png" download>bust-panel@8x.png</a></div>
+      </div>
+      <div class="box">
+        <h3>IDLE 20x32, 4 FRAMES</h3>
+        <img class="pixel" src="assets/character/idle.gif" width="240" height="384" alt="Idle animation">
+        <div class="small cap">Breathing on frames 2 and 3, blink on frame 4, 8 fps. Preview GIF only.</div>
+      </div>
+      <div class="box">
+        <h3>SPRITESHEET</h3>
+        <div class="sheet-wrap"><img class="pixel" src="assets/character/idle-sheet@6x.png" width="480" height="192" alt="Idle spritesheet"></div>
+        <div class="small cap">1x sheet for games and CSS steps animation: <a href="assets/character/idle-sheet.png" download>idle-sheet.png</a> (80x32, four 20x32 frames left to right). 6x: <a href="assets/character/idle-sheet@6x.png" download>idle-sheet@6x.png</a>.</div>
+      </div>
+      <div class="box" style="grid-column: 1 / -1">
+        <h3>PALETTE</h3>
+        <div class="swatches" id="swatches"></div>
+        <div class="small cap">Keys are the letters used in the pixel rows of <code>tools/character.lua</code>.</div>
+      </div>
+    </div>
+  </section>
 </main>
 <script src="web/manifest.js"></script>
 <script>
   (function () {
+    const buttons = document.querySelectorAll("nav.tabs button");
+    function show(name) {
+      buttons.forEach(function (b) { b.classList.toggle("active", b.dataset.tab === name); });
+      document.querySelectorAll("section.tab").forEach(function (s) { s.classList.toggle("active", s.id === "tab-" + name); });
+      try { history.replaceState(null, "", "#" + name); } catch (e) {}
+    }
+    buttons.forEach(function (b) { b.addEventListener("click", function () { show(b.dataset.tab); }); });
+    const initial = (location.hash || "#intros").slice(1);
+    if (document.getElementById("tab-" + initial)) show(initial);
+
     const m = window.PIXELART_MANIFEST || { items: [], generated: "" };
     function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB"; }
     function card(it) {
@@ -193,6 +271,21 @@
     if (!nl) lib.innerHTML = '<p class="empty">No library renders yet. Run tools/build.ps1 with -Title none, then tools/manifest.ps1.</p>';
     if (!nv) vid.innerHTML = '<p class="empty">No per video renders yet. Run tools/build.ps1 with a -Title, then tools/manifest.ps1.</p>';
     document.getElementById("generated").textContent = m.generated ? "Manifest generated " + m.generated + ". Regenerate with tools/manifest.ps1." : "No manifest found. Run tools/manifest.ps1.";
+
+    const palette = [
+      ["o", "1a1420", "outline"], ["h", "17121a", "hair dark"], ["H", "2b2230", "hair mid"], ["i", "3c3042", "hair highlight"],
+      ["s", "d6a078", "skin"], ["S", "b8805a", "skin shade"], ["l", "ecbf98", "skin light"], ["e", "1f1a22", "eye"],
+      ["w", "ffffff", "eye highlight"], ["m", "9c5a50", "mouth"], ["t", "23232d", "tee"], ["T", "151520", "tee shade"],
+      ["u", "35353f", "tee light"], ["c", "c9cdd8", "chain"], ["p", "e6e9ef", "pendant"], ["j", "9aa3b4", "pants"],
+      ["J", "7b8496", "pants shade"], ["k", "e8e8ec", "shoe"], ["K", "b8b8c0", "shoe shade"],
+    ];
+    const sw = document.getElementById("swatches");
+    for (const p of palette) {
+      const d = document.createElement("div");
+      d.className = "swatch";
+      d.innerHTML = '<i style="background:#' + p[1] + '"></i><span><code>' + p[0] + "</code> #" + p[1] + "<br>" + p[2] + "</span>";
+      sw.appendChild(d);
+    }
   })();
 </script>
 </body>
