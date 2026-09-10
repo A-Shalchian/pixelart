@@ -1,0 +1,54 @@
+# pixelart, project instructions for Claude
+
+Read this first in every session. It is the master prompt for the repo. Per asset family, the detailed prompt is in `prompts\`.
+
+## What this repo is
+
+Asset library and prompt manager for the user's 2D pixel art: YouTube intro videos, OBS stream screens, a pixel character of the user, and future pieces. Everything is generated from scripts, so a new variant is a parameter change. Owner: Arash (GitHub A-Shalchian). Public repo, GitHub Pages serves the repo root at https://a-shalchian.github.io/pixelart/.
+
+## How the user works with it
+
+- Intro for a video: the user edits the settings block in `prompts\arash-intro.md` (DESIGN, THEME, ORIENT, TITLE, NOTES) and says "make my intro". Run `tools\build.ps1` with those values, look at the check frames, report the MP4 path.
+- Stream screens: `prompts\stream-screens.md`. Web pages, no render step. Changes go in `web\`.
+- Character: `prompts\character.md`. Pixel rows in `tools\character.lua`, render with `tools\character.ps1`, results in `assets\character\` and the Character tab of `index.html`. Fix likeness by editing rows, then re-render and look at the 8x PNG.
+- Portfolio ideas: `prompts\portfolio-pixel-art.md` is a proposal for the user's site (repo `Desktop\portfolio`, shalchian.dev). Do not touch that repo unless asked.
+- After any change: run `tools\manifest.ps1` (build.ps1 does it), commit, push to `origin main`. The user allowed pushing. Pages rebuilds in about a minute.
+
+## Rules the user set (do not change without asking)
+
+- Library keeps only renders without a title, MP4 only, no GIFs (the two GIFs in `docs\` are README previews, keep those). Titled renders go to `videos\<date> <title slug>\`.
+- 30 fps native with whole-pixel movement. The user found 15 fps doubled to 30 laggy.
+- ARASH letters: white, 1 px outline, 2 px shadow. The user asked for a small shadow.
+- Moon top right is liked. Blue underline is liked. Area under the title stays empty.
+- Street design scrolls right to left, one car, nothing else on the road unless asked.
+- Blocks design must read as a voxel world, not a flat platformer. Original art only, no copied game textures.
+- Character: drawn from the user's photos in `Desktop\portfolio\public\img1..4.jpg`, never from the old 16 px sprite in the portfolio. Hair on the forehead, mullet, thin eyebrows. Show it on light backgrounds.
+- Writing: no em dashes anywhere, plain sentences, no AI style filler. Commit messages plain, no co-author trailer, no mention of AI.
+- Ask before deleting anything outside `work\`. Never run a wildcard delete after a `cd` you have not verified.
+
+## Tools and paths
+
+- Aseprite 1.3.17 batch mode: `C:\Users\ryand\Downloads\Software\Aseprite.v1.3.17\Aseprite.v1.3.17\Aseprite.v1.3.17\Aseprite.exe`. Launch it with `Start-Process -Wait` and redirected output, it detaches from the console. Aseprite does not need to be open.
+- ffmpeg on PATH (winget Gyan.FFmpeg). Python 3.10 with Pillow for sheets and GIFs.
+- `tools\build.ps1 -Design street|city|blocks|moon -Theme night|day|sunset|sunrise -Orient landscape|portrait -Title none|"TEXT"`. Pass `-Title none`, an empty string is dropped by `powershell -File`.
+- Check frames land in `work\check\<name>-f*.png`, look at them with the Read tool before reporting. `work\` is gitignored.
+- To test the web pages in Chrome, serve the repo with `python -m http.server` (the extension refuses file:// URLs), then stop the server and close the tab.
+
+## Layout
+
+```
+assets/intros/     base intro MP4s, arash-<design>-<theme>-<orient>.mp4
+assets/character/  bust and idle sprites
+sources/           .aseprite files
+videos/            per video renders with titles
+prompts/           one prompt file per asset family
+tools/             intro.lua, character.lua, build.ps1, character.ps1, manifest.ps1, legacy/
+web/               stream screens and gallery scripts, manifest.js
+docs/              README preview GIFs
+index.html         gallery, tabs Intros / Stream screens / Character
+```
+
+## Session notes
+
+- Start sessions inside this folder so the diff panel works. Sessions started in `C:\Users\ryand` do not show up in `--resume` here.
+- The user streams Hypixel Skyblock and makes YouTube videos and Shorts. Landscape 1920x1080 is the main format.
