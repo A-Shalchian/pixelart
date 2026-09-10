@@ -37,7 +37,11 @@ local PAL = {
 local COL = {}
 for k, v in pairs(PAL) do COL[k] = hex(v) end
 
+local PANEL_FILL, PANEL_EDGE = hex("e8e4dc"), hex("cfc9be")
+
 -- bust, 48x48 -----------------------------------------------------------------
+-- rows 3 to 12 hair top, 13 to 18 fringe over the forehead with strands to the brows,
+-- 18 and 19 brows, 21 and 22 eyes, 23 to 25 nose, 29 to 31 mouth, 25 to 39 mullet down the sides
 local BUST_W, BUST_H = 48, 48
 local BUST = {
   ".48",
@@ -52,33 +56,33 @@ local BUST = {
   ".11 o1 H4 i2 h18 o1 .11",
   ".11 o1 H4 h20 o1 .11",
   ".10 o1 H4 h22 o1 .10",
-  ".10 o1 H2 h9 l5 h10 o1 .10",
-  ".10 o1 H2 h8 l7 h9 o1 .10",
-  ".10 o1 H2 h7 l9 h8 o1 .10",
-  ".10 o1 H2 h5 s1 h2 s9 h2 s1 h4 o1 .10",
-  ".10 o1 H2 h3 s4 h1 s10 h1 s2 h3 o1 .10",
-  ".10 o1 H1 h3 s2 h6 s2 h6 s2 h4 o1 .10",
+  ".10 o1 H2 h24 o1 .10",
+  ".10 o1 H2 h24 o1 .10",
+  ".10 o1 H2 h8 s1 h7 s1 h7 o1 .10",
+  ".10 o1 H2 h6 s2 h4 s1 h3 s2 h6 o1 .10",
+  ".10 o1 H2 h4 s3 h3 s3 h2 s3 h1 s1 h4 o1 .10",
+  ".10 o1 H1 h3 s2 h6 s1 h7 s1 h5 o1 .10",
   ".10 o1 h4 s3 h5 s2 h5 s3 h4 o1 .10",
   ".10 o1 h4 s18 h4 o1 .10",
   ".10 o1 h4 s3 e4 s4 e4 s3 h4 o1 .10",
   ".10 o1 h4 s3 S1 e1 w1 S1 s4 S1 w1 e1 S1 s3 h4 o1 .10",
   ".9 o1 h5 s8 S1 s9 h5 o1 .9",
   ".9 o1 h5 s1 l1 s6 S1 s6 l1 s2 h5 o1 .9",
-  ".9 o1 h4 o1 s7 S2 l1 s8 o1 h4 o1 .9",
-  ".10 o1 h3 o1 s18 o1 h3 o1 .10",
-  ".11 o1 h2 o1 s18 o1 h2 o1 .11",
-  ".12 o1 h1 o1 s18 o1 h1 o1 .12",
-  ".14 o1 s5 m1 s6 m1 s4 S1 o1 .14",
-  ".15 o1 s5 m6 s4 S1 o1 .15",
-  ".15 o1 s5 l4 s5 S2 o1 .15",
-  ".16 o1 s12 S2 o1 .16",
-  ".17 o1 s10 S2 o1 .17",
-  ".18 o1 s8 S2 o1 .18",
-  ".19 o2 S6 o2 .19",
-  ".20 o1 S6 o1 .20",
-  ".19 o1 s8 o1 .19",
-  ".13 o1 t5 o1 s8 o1 t5 o1 .13",
-  ".10 o1 u3 t5 T1 s8 T1 t5 u3 o1 .10",
+  ".9 o1 H1 h4 s7 S2 l1 s8 h5 o1 .9",
+  ".9 o1 H1 h4 s18 h5 o1 .9",
+  ".9 o1 H1 h4 s18 h5 o1 .9",
+  ".9 o1 H1 h4 s18 h5 o1 .9",
+  ".9 o1 H1 h4 s5 m1 s6 m1 s4 S1 h5 o1 .9",
+  ".9 o1 H1 h4 o1 s5 m6 s4 S1 o1 h5 o1 .9",
+  ".8 o1 H1 h5 o1 s5 l4 s5 S2 o1 h6 o1 .8",
+  ".8 o1 H1 h6 o1 s12 S2 o1 h7 o1 .8",
+  ".9 o1 H1 h6 o1 s10 S2 o1 h7 o1 .9",
+  ".10 o1 H1 h6 o1 s8 S2 o1 h7 o1 .10",
+  ".12 o1 H1 h5 o2 S6 o2 h6 o1 .12",
+  ".14 o1 h5 o1 S6 o1 h5 o1 .14",
+  ".15 o1 h3 o1 s8 o1 h3 o1 .15",
+  ".13 o1 t2 h2 t1 o1 s8 o1 t1 h2 t2 o1 .13",
+  ".10 o1 u3 t4 h1 T1 s8 T1 h1 t4 u3 o1 .10",
   ".7 o1 u2 t9 T2 s6 T2 t9 u2 o1 .7",
   ".5 o1 t13 T10 t13 o1 .5",
   ".4 o1 t14 c1 t8 c1 t14 o1 .4",
@@ -90,21 +94,23 @@ local BUST = {
   ".3 o1 t19 p2 t19 o1 .3",
 }
 
--- idle sprite, 20x32, four frames ---------------------------------------------
+-- idle sprite, 20x32, four directions, four frames each --------------------------
 local IDLE_W, IDLE_H = 20, 32
-local BODY = {
+local TORSO_LAST = 21 -- rows 1 to 22 rise one pixel on the breathing frames
+
+local FRONT = {
   ".7 o6 .7",
   ".6 o1 h6 o1 .6",
   ".5 o1 H2 i2 h4 o1 .5",
-  ".5 o1 H1 i1 h6 o1 .5",
-  ".5 o1 h2 l4 h2 o1 .5",
-  ".5 o1 h1 s6 h1 o1 .5",
-  ".5 o1 h3 s2 h3 o1 .5",
-  ".5 o1 h1 s1 e1 s2 e1 s1 h1 o1 .5",
-  ".5 o1 h1 s3 S1 s2 h1 o1 .5",
-  ".6 o1 s2 m2 s2 o1 .6",
-  ".7 o1 s4 o1 .7",
-  ".8 o1 S2 o1 .8",
+  ".4 o1 H2 i1 h7 o1 .4",
+  ".4 o1 h10 o1 .4",
+  ".4 o1 h2 s1 h2 s1 h2 s1 h1 o1 .4",
+  ".4 o1 h4 s2 h4 o1 .4",
+  ".4 o1 h1 s1 e1 s4 e1 s1 h1 o1 .4",
+  ".4 o1 h1 s3 S2 s3 h1 o1 .4",
+  ".3 o1 h2 s3 m2 s3 h2 o1 .3",
+  ".3 o1 h2 o1 s6 o1 h2 o1 .3",
+  ".4 o1 h1 o1 .1 o1 S2 o1 .1 o1 h1 o1 .4",
   ".4 o1 t3 T1 S2 T1 t3 o1 .4",
   ".3 o1 t12 o1 .3",
   ".3 o1 t1 o1 t2 c1 t2 c1 t2 o1 t1 o1 .3",
@@ -126,9 +132,79 @@ local BODY = {
   ".4 o1 K4 o2 K4 o1 .4",
   ".4 o12 .4",
 }
-local BLINK_ROW = 7
-local BLINK = ".5 o1 h1 s1 S1 s2 S1 s1 h1 o1 .5"
-local TORSO_LAST = 21
+local FRONT_BLINK = { [8] = ".4 o1 h1 s1 S1 s4 S1 s1 h1 o1 .4" }
+
+local BACK = {
+  ".7 o6 .7",
+  ".6 o1 h6 o1 .6",
+  ".5 o1 H2 i2 h4 o1 .5",
+  ".4 o1 H2 i1 h7 o1 .4",
+  ".4 o1 H1 h9 o1 .4",
+  ".4 o1 h10 o1 .4",
+  ".4 o1 h10 o1 .4",
+  ".4 o1 h10 o1 .4",
+  ".4 o1 h10 o1 .4",
+  ".3 o1 h12 o1 .3",
+  ".3 o1 h12 o1 .3",
+  ".3 o1 h12 o1 .3",
+  ".4 o1 t2 h6 t2 o1 .4",
+  ".3 o1 t4 h4 t4 o1 .3",
+  ".3 o1 t1 o1 t2 o1 h2 o1 t2 o1 t1 o1 .3",
+  ".3 o1 t1 o1 t3 o2 t3 o1 t1 o1 .3",
+  ".3 o1 t1 o1 t8 o1 t1 o1 .3",
+  ".3 o1 t1 o1 t8 o1 t1 o1 .3",
+  ".3 o1 s1 o1 t8 o1 s1 o1 .3",
+  ".3 o1 s1 o1 t8 o1 s1 o1 .3",
+  ".3 o1 s1 o1 t8 o1 s1 o1 .3",
+  ".3 o1 s1 o1 T8 o1 s1 o1 .3",
+  ".3 o1 s1 o1 j8 o1 s1 o1 .3",
+  ".3 o1 s1 o1 j8 o1 s1 o1 .3",
+  ".3 o3 j8 o3 .3",
+  ".5 o1 j3 o2 j3 o1 .5",
+  ".5 o1 j3 o2 j3 o1 .5",
+  ".5 o1 j2 J1 o2 j2 J1 o1 .5",
+  ".5 o1 j2 J1 o2 j2 J1 o1 .5",
+  ".4 o1 k4 o2 k4 o1 .4",
+  ".4 o1 K4 o2 K4 o1 .4",
+  ".4 o12 .4",
+}
+
+-- facing right, the mullet hangs on the left side of the sprite
+local RIGHT = {
+  ".7 o6 .7",
+  ".6 o1 h6 o1 .6",
+  ".5 o1 H2 i1 h5 o1 .5",
+  ".4 o1 H2 h8 o1 .4",
+  ".4 o1 h10 o1 .4",
+  ".4 o1 h7 s1 h1 s1 o1 .4",
+  ".4 o1 h6 s1 h2 s1 o1 .4",
+  ".4 o1 h5 s2 e1 s2 o1 .4",
+  ".4 o1 h4 s5 s1 S1 o1 .3",
+  ".3 o1 h4 s4 m1 s1 o1 .5",
+  ".3 o1 h3 o1 s4 o1 .7",
+  ".4 o1 h2 o1 S2 o1 .9",
+  ".5 o1 t2 S2 t3 o1 .6",
+  ".5 o1 t7 o1 .6",
+  ".5 o1 t2 o1 t2 o1 t1 o1 .6",
+  ".5 o1 t2 o1 t2 o1 t1 o1 .6",
+  ".5 o1 t2 o1 t2 o1 t1 o1 .6",
+  ".5 o1 t2 o1 t2 o1 t1 o1 .6",
+  ".5 o1 t2 o1 s2 o1 t1 o1 .6",
+  ".5 o1 t2 o1 s2 o1 t1 o1 .6",
+  ".5 o1 t2 o1 s2 o1 t1 o1 .6",
+  ".5 o1 T2 o1 s2 o1 T1 o1 .6",
+  ".5 o1 j2 o1 s2 o1 j1 o1 .6",
+  ".5 o1 j2 o1 s2 o1 j1 o1 .6",
+  ".5 o1 j2 o4 j1 o1 .6",
+  ".6 o1 j2 J1 j2 o1 .7",
+  ".6 o1 j2 J1 j2 o1 .7",
+  ".6 o1 j2 J1 j2 o1 .7",
+  ".6 o1 j2 J1 j2 o1 .7",
+  ".6 o1 k6 o1 .6",
+  ".6 o1 K6 o1 .6",
+  ".6 o8 .6",
+}
+local RIGHT_BLINK = { [8] = ".4 o1 h5 s2 S1 s2 o1 .4" }
 
 -- helpers ---------------------------------------------------------------------
 local function expand(row, width, label)
@@ -142,14 +218,35 @@ local function expand(row, width, label)
   return out
 end
 
-local function drawRows(img, rows, width, ox, oy, override)
+local function expandAll(rows, width, label, override)
+  local grid = {}
   for y, row in ipairs(rows) do
-    local cells = expand(override and override[y] or row, width, "row " .. y)
+    local src = row
+    if override and override[y] then src = override[y] end
+    grid[y] = expand(src, width, label .. " row " .. y)
+  end
+  return grid
+end
+
+local function mirror(grid)
+  local out = {}
+  for y, cells in ipairs(grid) do
+    local r = {}
+    for x = #cells, 1, -1 do r[#r + 1] = cells[x] end
+    out[y] = r
+  end
+  return out
+end
+
+local function drawGrid(img, grid, ox, oy, fromRow, toRow)
+  for y = fromRow or 1, toRow or #grid do
+    local cells = grid[y]
     for x, ch in ipairs(cells) do
       if ch ~= "." then
         local c = COL[ch]
         if not c then error("unknown palette key " .. ch) end
-        img:drawPixel(ox + x - 1, oy + y - 1, c)
+        local px, py = ox + x - 1, oy + y - 1
+        if px >= 0 and py >= 0 and px < img.width and py < img.height then img:drawPixel(px, py, c) end
       end
     end
   end
@@ -167,64 +264,70 @@ local function fillRoundRect(img, x, y, w, h, r, c)
   end
 end
 
+local function setCel(sprite, layer, frame, img)
+  local cel = layer:cel(frame)
+  if cel then sprite:deleteCel(cel) end
+  sprite:newCel(layer, frame, img, Point(0, 0))
+end
+
 -- bust ------------------------------------------------------------------------
+local bustGrid = expandAll(BUST, BUST_W, "bust")
 do
   local sprite = Sprite(BUST_W, BUST_H, ColorMode.RGB)
   sprite.layers[1].name = "bust"
   local img = Image(BUST_W, BUST_H, ColorMode.RGB)
-  drawRows(img, BUST, BUST_W, 0, 0)
-  local cel = sprite.layers[1]:cel(1)
-  if cel then sprite:deleteCel(cel) end
-  sprite:newCel(sprite.layers[1], 1, img, Point(0, 0))
+  drawGrid(img, bustGrid, 0, 0)
+  setCel(sprite, sprite.layers[1], 1, img)
   sprite:saveAs(OUT .. "arash-character-bust.aseprite")
 end
 
--- bust on a dark rounded panel ------------------------------------------------
+-- bust on a light rounded panel -----------------------------------------------
 do
   local PW, PH = 56, 56
   local sprite = Sprite(PW, PH, ColorMode.RGB)
   sprite.layers[1].name = "panel"
   local panel = Image(PW, PH, ColorMode.RGB)
-  fillRoundRect(panel, 0, 0, PW, PH, 6, hex("2a2740"))
-  fillRoundRect(panel, 1, 1, PW - 2, PH - 2, 5, hex("12111c"))
-  local cel = sprite.layers[1]:cel(1)
-  if cel then sprite:deleteCel(cel) end
-  sprite:newCel(sprite.layers[1], 1, panel, Point(0, 0))
+  fillRoundRect(panel, 0, 0, PW, PH, 6, PANEL_EDGE)
+  fillRoundRect(panel, 1, 1, PW - 2, PH - 2, 5, PANEL_FILL)
+  setCel(sprite, sprite.layers[1], 1, panel)
   local bustLayer = sprite:newLayer(); bustLayer.name = "bust"
   local img = Image(PW, PH, ColorMode.RGB)
-  drawRows(img, BUST, BUST_W, 4, 5)
+  drawGrid(img, bustGrid, 4, 5)
   sprite:newCel(bustLayer, 1, img, Point(0, 0))
-  sprite:saveAs(OUT .. "arash-character-bust-panel.aseprite")
+  sprite:saveAs(OUT .. "arash-character-bust-light.aseprite")
 end
 
--- idle animation --------------------------------------------------------------
+-- idle animation, 16 frames: front, back, left, right, 4 frames each -------------
 do
+  local dirs = {
+    { name = "front", grid = expandAll(FRONT, IDLE_W, "front"), blink = expandAll(FRONT, IDLE_W, "front blink", FRONT_BLINK) },
+    { name = "back", grid = expandAll(BACK, IDLE_W, "back"), blink = nil },
+    { name = "left", grid = mirror(expandAll(RIGHT, IDLE_W, "right")), blink = mirror(expandAll(RIGHT, IDLE_W, "right blink", RIGHT_BLINK)) },
+    { name = "right", grid = expandAll(RIGHT, IDLE_W, "right"), blink = expandAll(RIGHT, IDLE_W, "right blink", RIGHT_BLINK) },
+  }
   local sprite = Sprite(IDLE_W, IDLE_H, ColorMode.RGB)
   sprite.layers[1].name = "idle"
-  for _ = 2, 4 do sprite:newEmptyFrame() end
-  for f = 1, 4 do sprite.frames[f].duration = 1 / 8 end
-  for f = 1, 4 do
-    local img = Image(IDLE_W, IDLE_H, ColorMode.RGB)
-    local rows = {}
-    for i, r in ipairs(BODY) do rows[i] = r end
-    if f == 4 then rows[BLINK_ROW + 1] = BLINK end
-    local breathe = (f == 2 or f == 3)
-    if breathe then
-      local upper, lower = {}, {}
-      for i = 1, TORSO_LAST + 1 do upper[i] = rows[i] end
-      for i = TORSO_LAST + 2, #rows do lower[#lower + 1] = rows[i] end
-      drawRows(img, lower, IDLE_W, 0, TORSO_LAST + 1)
-      drawRows(img, upper, IDLE_W, 0, -1)
-      drawRows(img, { rows[TORSO_LAST + 1] }, IDLE_W, 0, TORSO_LAST)
-    else
-      drawRows(img, rows, IDLE_W, 0, 0)
+  for _ = 2, 16 do sprite:newEmptyFrame() end
+  for f = 1, 16 do sprite.frames[f].duration = 1 / 8 end
+  local frame = 0
+  for _, d in ipairs(dirs) do
+    for k = 1, 4 do
+      frame = frame + 1
+      local grid = d.grid
+      if k == 4 and d.blink then grid = d.blink end
+      local img = Image(IDLE_W, IDLE_H, ColorMode.RGB)
+      if k == 2 or k == 3 then
+        drawGrid(img, grid, 0, 0, TORSO_LAST + 2, #grid)
+        drawGrid(img, grid, 0, -1, 1, TORSO_LAST + 1)
+        drawGrid(img, grid, 0, 0, TORSO_LAST + 1, TORSO_LAST + 1)
+      else
+        drawGrid(img, grid, 0, 0)
+      end
+      setCel(sprite, sprite.layers[1], frame, img)
     end
-    local cel = sprite.layers[1]:cel(f)
-    if cel then sprite:deleteCel(cel) end
-    sprite:newCel(sprite.layers[1], f, img, Point(0, 0))
+    local tag = sprite:newTag(frame - 3, frame); tag.name = d.name
   end
-  local tag = sprite:newTag(1, 4); tag.name = "idle"
   sprite:saveAs(OUT .. "arash-character-idle.aseprite")
 end
 
-print("done: bust " .. BUST_W .. "x" .. BUST_H .. ", idle " .. IDLE_W .. "x" .. IDLE_H .. " x4")
+print("done: bust " .. BUST_W .. "x" .. BUST_H .. ", idle " .. IDLE_W .. "x" .. IDLE_H .. " x16 (front, back, left, right)")

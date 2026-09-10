@@ -1,16 +1,16 @@
 # Pixel character
 
-Pixel version of Arash, drawn from the portfolio photos (dark wavy hair with a parted fringe, thick brows, warm skin, black tee, silver chain). Not based on the older 16 px game sprite.
+Pixel version of Arash, drawn from the portfolio photos: dark wavy hair worn down over the forehead with strands to the brows, mullet at the sides and back down to the neck, thick brows, warm skin, black tee, silver chain. Not based on the older 16 px game sprite.
 
 ## Files
 
 - `assets\character\bust.png` 48x48 bust, transparent background, 1x.
 - `assets\character\bust@8x.png` same at 8x for previews and avatars.
-- `assets\character\bust-panel@8x.png` bust on a dark rounded 56x56 panel, 8x.
-- `assets\character\idle-sheet.png` 80x32 horizontal spritesheet, four 20x32 frames: rest, breathe up, breathe up, blink.
-- `assets\character\idle-sheet@6x.png` same at 6x.
-- `assets\character\idle.gif` 6x preview at 8 fps, only for the gallery.
-- `sources\arash-character-bust.aseprite`, `sources\arash-character-bust-panel.aseprite`, `sources\arash-character-idle.aseprite` editable sources (the idle one has an `idle` tag).
+- `assets\character\bust-light@8x.png` bust on a light rounded 56x56 panel (`#e8e4dc`, edge `#cfc9be`), 8x.
+- `assets\character\idle-front-sheet.png`, `idle-back-sheet.png`, `idle-left-sheet.png`, `idle-right-sheet.png` 80x32 horizontal sheets, four 20x32 frames each: rest, breathe up, breathe up, blink (no blink on back).
+- `assets\character\idle-4dir-sheet.png` 80x128, the four sheets stacked, rows front, back, left, right. `idle-4dir-sheet@6x.png` same at 6x.
+- `assets\character\idle-4dir.gif` 6x preview on a light background cycling the four directions, 8 fps, gallery only.
+- `sources\arash-character-bust.aseprite`, `sources\arash-character-bust-light.aseprite`, `sources\arash-character-idle.aseprite` (16 frames, tags front, back, left, right).
 
 ## Re-render
 
@@ -19,26 +19,28 @@ cd C:\Users\ryand\Desktop\pixelart
 powershell -ExecutionPolicy Bypass -File .\tools\character.ps1
 ```
 
-Runs `tools\character.lua` in Aseprite, then exports every file above. Takes a few seconds. Look at `assets\character\bust@8x.png` after each change.
+Runs `tools\character.lua` in Aseprite, exports the 16 idle frames to `work\character-frames\`, then Pillow assembles the sheets and the GIF. Takes a few seconds. Look at `assets\character\bust@8x.png` and `idle-4dir-sheet@6x.png` after each change.
 
 ## How the drawing works
 
 Everything is in `tools\character.lua`:
 
-- `PAL` maps one letter to one hex color. Change a value to recolor everything using that letter. Add a letter there before using it in a row.
-- `BUST` is 48 rows of run-length text. `s6` means six skin pixels, `.10` means ten transparent pixels. Each row must add up to 48 or the script stops with the row number and the count it found.
-- `BODY` is the same for the 20x32 idle sprite. `BLINK` replaces row 8 (index 7) on the blink frame. Frames 2 and 3 draw rows 1 to 22 one pixel higher and repeat the hem row so the shoulders rise without a gap.
-- `fillRoundRect` draws the panel behind the bust in the panel sprite.
+- `PAL` maps one letter to one hex color. Change a value to recolor everything using that letter. Add a letter there before using it in a row. `PANEL_FILL` and `PANEL_EDGE` are the light panel colors.
+- `BUST` is 48 rows of run-length text. `s6` means six skin pixels, `.10` means ten transparent pixels. Each row must add up to 48 or the script stops and prints the row number and the count it found.
+- `FRONT`, `BACK` and `RIGHT` are the 20x32 idle sprites. `LEFT` is `RIGHT` mirrored by the script. `FRONT_BLINK` and `RIGHT_BLINK` replace row 8 on the blink frame. Frames 2 and 3 draw rows 1 to 22 one pixel higher and repeat the hem row so the shoulders rise without a gap.
 
 Letters: `o` outline, `h` `H` `i` hair dark, mid, highlight, `s` `S` `l` skin base, shade, light, `e` eye, `w` eye highlight, `m` mouth, `t` `T` `u` tee base, shade, light, `c` chain, `p` pendant, `j` `J` pants and shade, `k` `K` shoe and shade.
 
 Where things are in `BUST` (row numbers count from 1):
-- rows 3 to 12 hair top and volume, rows 13 to 17 fringe with the forehead gap in the middle
+- rows 3 to 12 hair top and volume, rows 13 to 18 fringe over the forehead, small skin gaps and strands down to the brows
 - rows 18 and 19 eyebrows, rows 21 and 22 eyes, rows 23 to 25 nose, rows 29 to 31 mouth
+- rows 23 to 39 mullet: sides five wide at the cheeks, flaring to seven at the jaw, tapering behind the neck onto the shoulders
 - rows 35 to 37 neck, rows 38 to 41 collar and shoulders, rows 42 to 48 chain and pendant
+
+In the body sprites: rows 1 to 4 hair top, 5 fringe, 6 brows, 8 eyes, 9 nose, 10 mouth, 10 to 12 mullet tips beside the neck (back view: hair down to row 16 over the shirt), 13 to 22 torso and arms, 23 to 25 hands and belt line, 26 to 29 legs, 30 to 32 shoes.
 
 ## Sizes for use
 
-- Avatar or profile picture: `bust-panel@8x.png` (448x448).
+- Avatar or profile picture: `bust-light@8x.png` (448x448).
 - Website hero or about section: `bust@8x.png` with `image-rendering: pixelated`, scale only by whole numbers.
-- Game or CSS animation: `idle-sheet.png` with `steps(4)` over 500 ms, frame width 20.
+- Game: `idle-4dir-sheet.png`, frame 20x32, row per direction. CSS: `steps(4)` over 500 ms on one direction sheet, frame width 20.

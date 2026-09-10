@@ -116,6 +116,14 @@
   .swatch { display: flex; align-items: center; gap: 10px; font-size: 12px; color: #cfd3e6; }
   .swatch i { display: inline-block; width: 28px; height: 28px; border-radius: 4px; border: 1px solid var(--line); flex: none; }
   .swatch code { font-size: 11px; }
+  .box.light { background: #e8e4dc; border-color: #cfc9be; color: #2a2734; }
+  .box.light h3 { color: #2a2734; }
+  .box.light .small { color: #5c5868; }
+  .box.light .small a { color: #1e6fd9; }
+  .rows { display: grid; gap: 10px; }
+  .row { display: flex; align-items: center; gap: 14px; }
+  .row .lbl { font-family: "Press Start 2P", "Courier New", monospace; font-size: 9px; width: 64px; color: #2a2734; }
+  .row img { width: 480px; height: 192px; max-width: calc(100% - 80px); height: auto; }
 </style>
 </head>
 <body>
@@ -191,27 +199,39 @@
 
   <section class="tab" id="tab-character">
     <h2>CHARACTER</h2>
-    <p class="small">Pixel version of Arash, drawn by hand in <code>tools/character.lua</code> from the photos. Re-render with <code>tools/character.ps1</code>. Notes in <a href="prompts/character.md">prompts/character.md</a>.</p>
+    <p class="small">Pixel version of Arash, drawn by hand in <code>tools/character.lua</code> from the photos. Re-render with <code>tools/character.ps1</code>. Notes in <a href="prompts/character.md">prompts/character.md</a>. Shown on light cards so the dark hair reads.</p>
     <div class="character">
-      <div class="box">
+      <div class="box light">
         <h3>BUST 48x48</h3>
         <img class="pixel" src="assets/character/bust@8x.png" width="384" height="384" alt="Pixel bust portrait">
         <div class="small cap">Shown at 8x. 1x file: <a href="assets/character/bust.png" download>bust.png</a> (transparent background).</div>
       </div>
-      <div class="box">
-        <h3>ON PANEL 56x56</h3>
-        <img class="pixel" src="assets/character/bust-panel@8x.png" width="448" height="448" alt="Pixel bust on a dark panel">
-        <div class="small cap">Dark rounded panel version for avatars and cards. <a href="assets/character/bust-panel@8x.png" download>bust-panel@8x.png</a></div>
+      <div class="box light">
+        <h3>ON LIGHT PANEL 56x56</h3>
+        <img class="pixel" src="assets/character/bust-light@8x.png" width="448" height="448" alt="Pixel bust on a light panel">
+        <div class="small cap">Rounded light panel baked in, for avatars and cards. <a href="assets/character/bust-light@8x.png" download>bust-light@8x.png</a></div>
       </div>
-      <div class="box">
-        <h3>IDLE 20x32, 4 FRAMES</h3>
-        <img class="pixel" src="assets/character/idle.gif" width="240" height="384" alt="Idle animation">
-        <div class="small cap">Breathing on frames 2 and 3, blink on frame 4, 8 fps. Preview GIF only.</div>
+      <div class="box light">
+        <h3>IDLE 20x32, 4 DIRECTIONS</h3>
+        <img class="pixel" src="assets/character/idle-4dir.gif" width="120" height="192" alt="Idle animation cycling through the four directions" style="width:240px;height:384px">
+        <div class="small cap">Front, back, left, right. Breathing on frames 2 and 3, blink on frame 4 (front and sides), 8 fps. Preview GIF only.</div>
       </div>
-      <div class="box">
-        <h3>SPRITESHEET</h3>
-        <div class="sheet-wrap"><img class="pixel" src="assets/character/idle-sheet@6x.png" width="480" height="192" alt="Idle spritesheet"></div>
-        <div class="small cap">1x sheet for games and CSS steps animation: <a href="assets/character/idle-sheet.png" download>idle-sheet.png</a> (80x32, four 20x32 frames left to right). 6x: <a href="assets/character/idle-sheet@6x.png" download>idle-sheet@6x.png</a>.</div>
+      <div class="box light" style="grid-column: 1 / -1">
+        <h3>SPRITESHEETS</h3>
+        <div class="rows">
+          <div class="row"><span class="lbl">FRONT</span><img class="pixel" src="assets/character/idle-front-sheet.png" alt="front sheet"></div>
+          <div class="row"><span class="lbl">BACK</span><img class="pixel" src="assets/character/idle-back-sheet.png" alt="back sheet"></div>
+          <div class="row"><span class="lbl">LEFT</span><img class="pixel" src="assets/character/idle-left-sheet.png" alt="left sheet"></div>
+          <div class="row"><span class="lbl">RIGHT</span><img class="pixel" src="assets/character/idle-right-sheet.png" alt="right sheet"></div>
+        </div>
+        <div class="small cap">
+          Per direction 1x sheets, four 20x32 frames left to right:
+          <a href="assets/character/idle-front-sheet.png" download>front</a>,
+          <a href="assets/character/idle-back-sheet.png" download>back</a>,
+          <a href="assets/character/idle-left-sheet.png" download>left</a>,
+          <a href="assets/character/idle-right-sheet.png" download>right</a>.
+          Combined 80x128, rows front, back, left, right: <a href="assets/character/idle-4dir-sheet.png" download>idle-4dir-sheet.png</a>, 6x: <a href="assets/character/idle-4dir-sheet@6x.png" download>idle-4dir-sheet@6x.png</a>.
+        </div>
       </div>
       <div class="box" style="grid-column: 1 / -1">
         <h3>PALETTE</h3>
