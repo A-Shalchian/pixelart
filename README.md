@@ -2,6 +2,12 @@
 
 Asset library and prompt manager for 2D pixel art. Every asset is generated from a script, so a new variant is a parameter change, not a redraw.
 
+![Street intro, night theme](docs/sample-street-night.gif)
+
+![Street intro, sunset theme](docs/sample-street-sunset.gif)
+
+The samples are 640x360 GIF previews. The real renders are 1920x1080 or 1080x1920 MP4 at 30 fps.
+
 ## Layout
 
 - `assets/` finished base files ready to use. `assets/intros/` holds the intro videos without a title, one MP4 per design, theme and orientation.
