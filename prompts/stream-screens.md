@@ -22,6 +22,7 @@ Append `?a=b&c=d` to the URL.
 
 - `theme=night|day|sunset|sunrise` force a theme, otherwise it follows the time of day.
 - `tz=America/Toronto` force a timezone for the clock and the day cycle. Default is the PC's own zone, which is what OBS uses.
+- `lat=35.68&lon=139.69` location for sunrise and sunset (west is negative). Default is Toronto. Pair it with `tz=` when the location is in another zone, for example `?tz=Asia/Tokyo&lat=35.68&lon=139.69`.
 - `clock=12|24|off` clock style, default 12 hour.
 - `until=21:30` countdown to that wall clock time today. Shows the prefix plus MM:SS (or H:MM:SS) and switches to the label when it reaches zero. Ignored if the time already passed.
 - `label=TEXT` replace the big label. `prefix=TEXT` replace the countdown prefix.
@@ -41,7 +42,9 @@ Text is uppercase pixel font, letters, digits and . , ! ? ' - : / & + # % ( ).
 
 It re-checks every minute, so a stream that runs through sunset changes theme on its own.
 
-Change location: edit `LOCATION` at the top of `daycycle.js` (default Toronto 43.65, -79.38). Fixed hours instead of the real sun: set `FIXED` in the same file. Timezone: the browser's local zone, override per URL with `tz=`. In OBS on your own PC that is already your zone. A viewer opening the Pages URL sees their own local time and zone.
+Change location: `lat=` and `lon=` in the URL, or edit `LOCATION` at the top of `daycycle.js` for the default (Toronto 43.65, -79.38). Fixed hours instead of the real sun: set `FIXED` in the same file. Timezone: the browser's local zone, override per URL with `tz=`. In OBS on your own PC that is already your zone. A viewer opening the Pages URL sees their own local time and zone, but the default sun times stay Toronto unless they pass `lat=` and `lon=`.
+
+On stream the page is baked into the video on your PC, so every viewer sees your clock. A countdown is the one thing that reads the same for everyone.
 
 ## Gallery manifest
 

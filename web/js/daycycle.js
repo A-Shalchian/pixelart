@@ -1,5 +1,5 @@
 // Picks the scene theme from the real time of day.
-// Location: change LOCATION below (latitude, longitude in degrees, west is negative).
+// Location: change LOCATION below (latitude, longitude in degrees, west is negative), or pass ?lat=35.68&lon=139.69 in the URL.
 // Timezone: the browser's local zone by default (OBS on your PC = your zone). Add ?tz=America/Toronto to force one.
 // Fixed hours instead of real sunrise: set FIXED to { sunrise: 6 * 60 + 30, sunset: 19 * 60 } (minutes after midnight).
 (function () {
@@ -44,15 +44,16 @@
     return { sunrise: 720 - 4 * (lon + ha) - eqtime, sunset: 720 - 4 * (lon - ha) - eqtime };
   }
 
-  function compute(now, tz) {
+  function compute(now, tz, loc) {
     const p = parts(now, tz);
     const nowMin = p.h * 60 + p.mi + p.s / 60;
+    const where = (loc && isFinite(loc.lat) && isFinite(loc.lon)) ? loc : LOCATION;
     let sunrise, sunset;
     if (FIXED) {
       sunrise = FIXED.sunrise;
       sunset = FIXED.sunset;
     } else {
-      const s = solarUtc(p.y, p.m, p.d, LOCATION.lat, LOCATION.lon);
+      const s = solarUtc(p.y, p.m, p.d, where.lat, where.lon);
       const off = offsetMinutes(now, tz);
       sunrise = s.sunrise + off;
       sunset = s.sunset + off;
@@ -64,7 +65,7 @@
     else if (nowMin > sunrise && nowMin < sunset) theme = "day";
     else theme = "night";
     const sunU = theme === "night" ? null : Math.max(0, Math.min(1, (nowMin - sunrise) / (sunset - sunrise)));
-    return { theme, sunU, sunrise, sunset, local: p, nowMin };
+    return { theme, sunU, sunrise, sunset, local: p, nowMin, where };
   }
 
   function hhmm(min) {

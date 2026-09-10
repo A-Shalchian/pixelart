@@ -1,5 +1,5 @@
 // Stream screen runner: scene + ARASH logo + label + clock + countdown.
-// Query params: label, sub, clock (12, 24, off), until (HH:MM), prefix, tz, theme (night, day, sunset, sunrise), logo (0 hides).
+// Query params: label, sub, clock (12, 24, off), until (HH:MM), prefix, tz, lat, lon, theme (night, day, sunset, sunrise), logo (0 hides).
 (function () {
   const q = new URLSearchParams(location.search);
   const body = document.body;
@@ -10,6 +10,7 @@
     clock: (q.get("clock") || "12").toLowerCase(),
     until: q.get("until"),
     tz: q.get("tz") || "",
+    loc: (q.get("lat") && q.get("lon")) ? { lat: parseFloat(q.get("lat")), lon: parseFloat(q.get("lon")) } : null,
     theme: q.get("theme"),
     logo: q.get("logo") !== "0",
   };
@@ -20,9 +21,9 @@
   const PF = window.PixelFont;
   const W = scene.W;
 
-  let cycle = window.DayCycle.compute(new Date(), cfg.tz);
+  let cycle = window.DayCycle.compute(new Date(), cfg.tz, cfg.loc);
   function applyCycle() {
-    cycle = window.DayCycle.compute(new Date(), cfg.tz);
+    cycle = window.DayCycle.compute(new Date(), cfg.tz, cfg.loc);
     scene.setTheme(cfg.theme || cycle.theme);
   }
   applyCycle();
