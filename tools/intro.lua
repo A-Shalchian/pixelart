@@ -1,26 +1,31 @@
 -- Aseprite batch script: ARASH pixel-art video intro.
 -- Params (all optional):
---   --script-param design=city|moon
---   --script-param orient=portrait|landscape   (portrait 270x480 -> x4 = 1080x1920, landscape 320x180 -> x6 = 1920x1080)
+--   --script-param design=street|city|moon
+--   --script-param orient=landscape|portrait   (landscape 320x180 -> x6 = 1920x1080, portrait 270x480 -> x4 = 1080x1920)
+--   --script-param theme=night|day|sunset|sunrise
 --   --script-param title="..."                 ("none" = no title)
 --   --script-param name=...
 --   --script-param out=<folder for the .aseprite>
+-- Renders at 30 fps with whole-pixel movement per frame, so scrolling stays even.
 -- Run through tools/build.ps1, see prompts/arash-intro.md.
 
 local P = app.params or {}
-local DESIGN = string.lower(P.design or "city")
-local ORIENT = string.lower(P.orient or "portrait")
+local DESIGN = string.lower(P.design or "street")
+local ORIENT = string.lower(P.orient or "landscape")
+local THEME = string.lower(P.theme or "night")
 local TITLE = string.upper(P.title or "TRYING THE NEW DUNGEON UPDATE AND IT WENT VERY WRONG")
 if TITLE == "NONE" then TITLE = "" end
-local NAME = P.name or ("arash-intro-" .. DESIGN .. "-" .. ORIENT)
+local NAME = P.name or ("arash-" .. DESIGN .. "-" .. THEME .. "-" .. ORIENT)
 local OUT = P.out or "C:/Users/ryand/Desktop/pixelart/sources/"
 OUT = OUT:gsub("\\", "/")
 if OUT:sub(-1) ~= "/" then OUT = OUT .. "/" end
 
 local W, H
 if ORIENT == "landscape" then W, H = 320, 180 else W, H = 270, 480 end
-local FRAMES = 80
-local FRAME_SEC = 1 / 15
+local FPS = 30
+local T = FPS / 15
+local FRAMES = 80 * T
+local FRAME_SEC = 1 / FPS
 
 local pc = app.pixelColor
 local function rgba(r, g, b, a) return pc.rgba(r, g, b, a or 255) end
@@ -33,6 +38,7 @@ local function mix(c1, c2, t)
   local b = pc.rgbaB(c1) * (1 - t) + pc.rgbaB(c2) * t
   return rgba(math.floor(r + 0.5), math.floor(g + 0.5), math.floor(b + 0.5), 255)
 end
+local function withAlpha(c, a) return rgba(pc.rgbaR(c), pc.rgbaG(c), pc.rgbaB(c), a) end
 local function clamp(v, lo, hi) if v < lo then return lo elseif v > hi then return hi end return v end
 local function round(v) return math.floor(v + 0.5) end
 local function fillRect(img, x, y, w, h, c)
@@ -49,25 +55,96 @@ end
 local WHITE = rgba(255, 255, 255)
 local BLACK = rgba(0, 0, 0)
 
+-- themes ----------------------------------------------------------------------
+local THEMES = {
+  night = {
+    sky = { "05050c", "0a0a1c", "1c1a36" }, flat = "07070e", stars = 1.0, starTop = 0.65,
+    celestial = "moon", clouds = false,
+    farB = "0e0e1e", nearCols = { "16162a", "1b1b31", "131324" }, roofLight = 0.12,
+    winFar = "5c5240", winLit = "ffd36b", winWarm = "fff0b8", litNear = 55, litFar = 40, blink = true, glass = false,
+    lampsOn = true,
+    sidewalk = "1a1a30", sidewalkEdge = "272740", curb = "2c2c44", curbTop = "3c3c58",
+    road = "1e1e30", roadLine = "1a1a2b", edge = "c9cad8", dash = "e8d38a",
+    groundCity = "0b0b16", sidewalkCity = "15152a", roadFar = "181828", roadNear = "222236",
+    pole = "3c3c54", poleLit = "6a6a84", head = "4a4a60", headLit = "fff3c4",
+    shadow = "232238", outline = "121126", titleShadow = "05050c",
+    star = { "34324f", "8d8ab0" },
+  },
+  day = {
+    sky = { "3f8fe0", "7fbdf0", "cfe8fb" }, flat = "5aa3e8", stars = 0, starTop = 0,
+    celestial = "sun", clouds = true, cloud = { "ffffff", "dbe9f6" },
+    farB = "8ea6c8", nearCols = { "5b6b8a", "6b7a9a", "4f5d7c" }, roofLight = 0.22,
+    winFar = "7f94b5", winLit = "d7e6f5", winWarm = "ffffff", winDark = "2f3a52", litNear = 12, litFar = 100, blink = false, glass = true,
+    lampsOn = false,
+    sidewalk = "9a9aa8", sidewalkEdge = "b6b6c2", curb = "7c7c8c", curbTop = "a2a2b0",
+    road = "5e5e6c", roadLine = "565664", edge = "ececf2", dash = "f2d264",
+    groundCity = "6f7a66", sidewalkCity = "9a9aa8", roadFar = "56566a", roadNear = "666676",
+    pole = "3a3f52", poleLit = "6c7288", head = "44495c", headLit = "5a6072",
+    shadow = "22304a", outline = "121a2e", titleShadow = "0d1830",
+    star = { "34324f", "8d8ab0" },
+    sun = { "fff6b0", "ffe066" },
+  },
+  sunset = {
+    sky = { "2a1a4e", "c24a3a", "ffb35a" }, flat = "6a2a4a", stars = 0.25, starTop = 0.35,
+    celestial = "sun", clouds = true, cloud = { "ffd0b0", "c8788c" },
+    farB = "2a1838", nearCols = { "1e1230", "251838", "1a1028" }, roofLight = 0.15,
+    winFar = "6a4a4a", winLit = "ffc069", winWarm = "ffe0a0", litNear = 35, litFar = 25, blink = true, glass = false,
+    lampsOn = true,
+    sidewalk = "2a1f3a", sidewalkEdge = "3a2d4c", curb = "3a2c4a", curbTop = "4c3c5e",
+    road = "261c34", roadLine = "221830", edge = "d8c8c8", dash = "e8c878",
+    groundCity = "1a1226", sidewalkCity = "2a1f3a", roadFar = "221a30", roadNear = "2c2238",
+    pole = "3a2c48", poleLit = "6a5a78", head = "48384c", headLit = "fff3c4",
+    shadow = "3a1a2e", outline = "1a0e22", titleShadow = "1a0a18",
+    star = { "4a3a5a", "b8a0c0" },
+    sun = { "fff0a0", "ff9a3a" }, sunMove = 1,
+  },
+  sunrise = {
+    sky = { "1a2a5e", "e07a8c", "ffd27a" }, flat = "2a3a6a", stars = 0.2, starTop = 0.35,
+    celestial = "sun", clouds = true, cloud = { "ffc8d8", "d890a8" },
+    farB = "26304a", nearCols = { "1e2840", "263050", "1a2238" }, roofLight = 0.15,
+    winFar = "5a5a6a", winLit = "ffd08a", winWarm = "ffe8b0", litNear = 25, litFar = 15, blink = true, glass = false,
+    lampsOn = true,
+    sidewalk = "2c3048", sidewalkEdge = "3c4058", curb = "3a3e56", curbTop = "4c5068",
+    road = "262a3e", roadLine = "22263a", edge = "d0d4e0", dash = "e8d38a",
+    groundCity = "1c2236", sidewalkCity = "2c3048", roadFar = "222638", roadNear = "2c3044",
+    pole = "343a52", poleLit = "646a84", head = "424858", headLit = "fff3c4",
+    shadow = "1e2a44", outline = "121a2e", titleShadow = "0a1020",
+    star = { "3a4260", "b0b8d0" },
+    sun = { "fff4b0", "ffb050" }, sunMove = -1,
+  },
+}
+local TH = THEMES[THEME] or THEMES.night
+
 -- layout per design and orientation -------------------------------------------
-local D, R
+local D, R, S
 if DESIGN == "moon" then
   if ORIENT == "landscape" then
-    D = { scale = 6, gap = 6, y0 = 36, moon = { cx = 296, cy = 24, r = 13 }, titleScale = 1, mode = "drop" }
+    D = { scale = 6, gap = 6, y0 = 36, moon = { cx = 296, cy = 24, r = 13 }, titleScale = 1, mode = "drop", skyH = 112 }
   else
-    D = { scale = 6, gap = 6, y0 = 150, moon = { cx = 222, cy = 62, r = 20 }, titleScale = 2, mode = "drop" }
+    D = { scale = 6, gap = 6, y0 = 150, moon = { cx = 222, cy = 62, r = 20 }, titleScale = 2, mode = "drop", skyH = 300 }
   end
-else
+elseif DESIGN == "city" then
   if ORIENT == "landscape" then
-    D = { scale = 5, gap = 5, y0 = 10, moon = { cx = 292, cy = 24, r = 13 }, titleScale = 1, mode = "rise" }
-    R = { skyH = 130, hwFar = 5, hwNear = 140, lat = 150, poleH = 44, arm = 12, head = 6, cone = 42, dashW = 3,
+    D = { scale = 5, gap = 5, y0 = 10, moon = { cx = 292, cy = 24, r = 13 }, titleScale = 1, mode = "rise", skyH = 130 }
+    R = { hwFar = 5, hwNear = 140, lat = 150, poleH = 44, arm = 12, head = 6, cone = 42, dashW = 3,
           sidewalk = 8, farH = { 18, 40 }, nearH = { 12, 32 }, bw = { 12, 30 }, winNear = { 2, 4 }, winFar = { 1, 3 },
           maxD = 9 }
   else
-    D = { scale = 5, gap = 5, y0 = 95, moon = { cx = 222, cy = 50, r = 16 }, titleScale = 2, mode = "rise" }
-    R = { skyH = 330, hwFar = 6, hwNear = 114, lat = 118, poleH = 115, arm = 13, head = 7, cone = 38, dashW = 4,
+    D = { scale = 5, gap = 5, y0 = 95, moon = { cx = 222, cy = 50, r = 16 }, titleScale = 2, mode = "rise", skyH = 330 }
+    R = { hwFar = 6, hwNear = 114, lat = 118, poleH = 115, arm = 13, head = 7, cone = 38, dashW = 4,
           sidewalk = 15, farH = { 70, 120 }, nearH = { 35, 83 }, bw = { 18, 42 }, winNear = { 3, 5 }, winFar = { 2, 4 },
           maxD = 14 }
+  end
+else
+  DESIGN = "street"
+  if ORIENT == "landscape" then
+    D = { scale = 5, gap = 5, y0 = 10, moon = { cx = 292, cy = 24, r = 13 }, titleScale = 1, mode = "rise", skyH = 134 }
+    S = { sidewalkY = 134, curbY = 141, roadY = 143, dashY = 160, carY = 165, poleH = 36, strip = 640, lampGap = 80,
+          farB = { 14, 30, 28, 46 }, nearB = { 16, 34, 16, 44 } }
+  else
+    D = { scale = 5, gap = 5, y0 = 95, moon = { cx = 222, cy = 50, r = 16 }, titleScale = 2, mode = "rise", skyH = 372 }
+    S = { sidewalkY = 372, curbY = 382, roadY = 386, dashY = 430, carY = 445, poleH = 48, strip = 540, lampGap = 90,
+          farB = { 18, 36, 60, 100 }, nearB = { 20, 40, 40, 90 } }
   end
 end
 local SCALE, GAP, y0 = D.scale, D.gap, D.y0
@@ -78,52 +155,67 @@ local x0 = math.floor((W - totalW) / 2)
 local SHADOW_OFF = 2
 local UL_Y = y0 + LH + 9
 local TITLE_Y = UL_Y + 10 + 3 * D.titleScale
-local SKY_H = H
-if R then SKY_H = R.skyH end
+local SKY_H = D.skyH
 local CX = math.floor(W / 2)
-local SPEED = 0.1        -- road units per frame, one unit = one dash spacing
-local POLE_GAP = 2.0     -- road units between street lights
 
 -- colors ----------------------------------------------------------------------
-local BG_FLAT = hex("07070e")
 local bands = {
   { 0.12, hex("ffffff") },
   { 0.45, hex("f3f4f9") },
   { 0.75, hex("e0e3ec") },
   { 1.01, hex("c8ccda") },
 }
-local OUTLINE = hex("121126")
-local SHADOW = hex("232238")
+local OUTLINE = hex(TH.outline)
+local SHADOW = hex(TH.shadow)
 local BLUE, BLUE_DARK = hex("3aa8ff"), hex("1e6fd9")
-local STAR_DIM, STAR_LIT = hex("34324f"), hex("8d8ab0")
-local TITLE_COL, TITLE_SHADOW = hex("eef0f8"), hex("05050c")
+local STAR_DIM, STAR_LIT = hex(TH.star[1]), hex(TH.star[2])
+local TITLE_COL, TITLE_SHADOW = hex("eef0f8"), hex(TH.titleShadow)
 local MOON_FILL, MOON_SHADE, MOON_CRATER = hex("ebe8f5"), hex("d3d0e4"), hex("c6c2da")
 local MOON_GLOW1, MOON_GLOW2 = hex("15142a"), hex("0e0d1c")
-local SKY_TOP, SKY_MID, SKY_HAZE = hex("05050c"), hex("0a0a1c"), hex("1c1a36")
-local GROUND, SIDEWALK, ROAD_FAR, ROAD_NEAR, EDGE, DASH, CURB = hex("0b0b16"), hex("15152a"), hex("181828"), hex("222236"), hex("c9cad8"), hex("e8d38a"), hex("22223a")
-local POLE, POLE_LIT, HEAD, HEAD_LIT = hex("2e2e40"), hex("4a4a60"), hex("3a3a4c"), hex("fff3c4")
-local WIN_LIT, WIN_WARM, WIN_FAR = hex("ffd36b"), hex("fff0b8"), hex("5c5240")
+local SKY_TOP, SKY_MID, SKY_HAZE = hex(TH.sky[1]), hex(TH.sky[2]), hex(TH.sky[3])
+local BG_FLAT = hex(TH.flat)
+local WIN_LIT, WIN_WARM, WIN_FAR = hex(TH.winLit), hex(TH.winWarm), hex(TH.winFar)
+local WIN_DARK = nil
+if TH.winDark then WIN_DARK = hex(TH.winDark) end
+local POLE, POLE_LIT, HEAD, HEAD_LIT = hex(TH.pole), hex(TH.poleLit), hex(TH.head), hex(TH.headLit)
+local SIDEWALK, SIDEWALK_EDGE, CURB, CURB_TOP = hex(TH.sidewalk), hex(TH.sidewalkEdge), hex(TH.curb), hex(TH.curbTop)
+local ROAD, ROAD_LINE, EDGE, DASH = hex(TH.road), hex(TH.roadLine), hex(TH.edge), hex(TH.dash)
+local GROUND_C, SIDEWALK_C, ROAD_FAR, ROAD_NEAR = hex(TH.groundCity), hex(TH.sidewalkCity), hex(TH.roadFar), hex(TH.roadNear)
+local FAR_BUILDING = hex(TH.farB)
+local NEAR_COLS = { hex(TH.nearCols[1]), hex(TH.nearCols[2]), hex(TH.nearCols[3]) }
+local LAMPS_ON = TH.lampsOn
+local CAR_COL = {
+  B = hex("d84c3a"), D = hex("8f2e24"), W = hex("8fc8f2"), T = hex("101018"), H = hex("6a6a80"),
+  L = hex("fff4c8"), R = hex("ff3b3b"),
+}
+if not LAMPS_ON then CAR_COL.L = hex("c8c8d0"); CAR_COL.R = hex("a83030") end
 local craters = { { -0.36, -0.36, 0.3 }, { 0.36, 0.32, 0.22 }, { -0.22, 0.5, 0.15 }, { 0.4, -0.45, 0.11 } }
 
 -- timeline --------------------------------------------------------------------
 local function motionSeq(startOff)
   local fr = { 1, 0.81, 0.63, 0.47, 0.33, 0.21, 0.12, 0.06, 0.02, 0 }
-  local seq = {}
-  for i, v in ipairs(fr) do seq[i] = round(startOff * v) end
+  local base = {}
+  for i, v in ipairs(fr) do base[i] = startOff * v end
   local over = 1
   if startOff > 0 then over = -1 end
-  for _, v in ipairs({ 6, 9, 6, 2, 0 }) do seq[#seq + 1] = over * v end
+  for _, v in ipairs({ 6, 9, 6, 2, 0 }) do base[#base + 1] = over * v end
+  local seq = {}
+  for i = 1, #base do
+    local a = base[i]
+    local b = base[math.min(i + 1, #base)]
+    for k = 0, T - 1 do seq[#seq + 1] = round(a + (b - a) * (k / T)) end
+  end
   return seq
 end
 local startOff
 if D.mode == "drop" then startOff = -(y0 + LH + 6) else startOff = (SKY_H + 2) - y0 end
 local seq = motionSeq(startOff)
-local STAGGER = 3
+local STAGGER = 3 * T
 local LAND = 1 + 4 * STAGGER + #seq - 1
-local UL_S, UL_E = LAND + 2, LAND + 8
-local SH_S, SH_E = LAND + 4, LAND + 17
-local MO_S, MO_E = LAND + 6, LAND + 11
-local TY_S, TY_RATE = LAND + 10, 2
+local UL_S, UL_E = LAND + 2 * T, LAND + 8 * T
+local SH_S, SH_E = LAND + 4 * T, LAND + 17 * T
+local MO_S, MO_E = LAND + 6 * T, LAND + 11 * T
+local TY_S, TY_RATE = LAND + 10 * T, 1
 
 local function letterDy(i, f)
   local start = 1 + (i - 1) * STAGGER
@@ -266,12 +358,12 @@ local function drawTitle(img, f)
     end
     if idx > revealed then break end
   end
-  if cx and f < TY_DONE + 8 and (f % 6) < 3 then
+  if cx and f < TY_DONE + 8 * T and (f % (6 * T)) < 3 * T then
     fillRect(img, cx, cy, 5 * s, 7 * s, BLUE)
   end
 end
 
--- stars and sky ---------------------------------------------------------------
+-- sky: stars, clouds, sun, moon -------------------------------------------------
 local stars = {}
 do
   local function nearMoon(x, y)
@@ -281,37 +373,69 @@ do
   local function inText(x, y)
     return y > y0 - 6 and y < TITLE_Y + 3 * 9 * TITLE_SCALE and x > x0 - 8 and x < x0 + totalW + 8
   end
-  local maxY = H
-  if R then maxY = math.floor(SKY_H * 0.65) end
   local want = 30
   if ORIENT == "landscape" then want = 24 end
+  want = round(want * TH.stars)
+  local maxY = math.floor(SKY_H * TH.starTop)
   local tries = 0
   while #stars < want and tries < 800 do
     tries = tries + 1
-    local sx, sy = rnd(W), rnd(maxY)
-    if not nearMoon(sx, sy) and (R or not inText(sx, sy)) then
-      stars[#stars + 1] = { x = sx, y = sy, p = rnd(24) }
+    local sx, sy = rnd(W), rnd(math.max(1, maxY))
+    if not nearMoon(sx, sy) and (DESIGN ~= "moon" or not inText(sx, sy)) then
+      stars[#stars + 1] = { x = sx, y = sy, p = rnd(24 * T) }
     end
   end
 end
 
 local function drawStars(img, f)
   for _, s in ipairs(stars) do
-    local b = (f + s.p) % 24
+    local b = (f + s.p) % (24 * T)
     local col = STAR_DIM
-    if b == 0 then col = STAR_LIT elseif b == 1 or b == 23 then col = mix(STAR_DIM, STAR_LIT, 0.5) end
+    if b < T then col = STAR_LIT elseif b < 2 * T or b >= 23 * T then col = mix(STAR_DIM, STAR_LIT, 0.5) end
     img:drawPixel(s.x, s.y, col)
+  end
+end
+
+local clouds = {}
+if TH.clouds then
+  local n = 4
+  if ORIENT == "portrait" then n = 5 end
+  for i = 1, n do
+    local w = 18 + rnd(16)
+    clouds[#clouds + 1] = { x = rnd(W), y = 6 + rnd(math.max(8, math.floor(SKY_H * 0.45))), w = w, h = 5 + rnd(3), v = 0.2 + rnd(3) * 0.1 }
+  end
+end
+
+local function drawCloud(img, x, y, w, h)
+  local c1, c2 = hex(TH.cloud[1]), hex(TH.cloud[2])
+  fillRect(img, x, y + h - 2, w, 2, c2)
+  fillRect(img, x + 1, y + 2, w - 2, h - 4, c1)
+  fillRect(img, x, y + 3, w, h - 5, c1)
+  local b1 = math.floor(w * 0.25)
+  local b2 = math.floor(w * 0.6)
+  fillRect(img, x + b1, y, math.floor(w * 0.3), 3, c1)
+  fillRect(img, x + b2, y + 1, math.floor(w * 0.25), 2, c1)
+end
+
+local function drawClouds(img, f)
+  for _, c in ipairs(clouds) do
+    local cx = round(c.x - (f - 1) * c.v)
+    local span = W + c.w
+    cx = ((cx + c.w) % span) - c.w
+    drawCloud(img, cx, c.y, c.w, c.h)
   end
 end
 
 local function buildBg()
   local img = Image(W, H, ColorMode.RGB)
-  if not R then
-    fillRect(img, 0, 0, W, H, BG_FLAT)
-    return img
+  if DESIGN == "moon" then
+    if THEME == "night" then
+      fillRect(img, 0, 0, W, H, BG_FLAT)
+      return img
+    end
   end
   local band = math.max(4, math.floor(H / 40))
-  local hazeFrom = SKY_H * 0.65
+  local hazeFrom = SKY_H * 0.55
   for y = 0, H - 1 do
     local yq = math.floor(y / band) * band
     local c = mix(SKY_TOP, SKY_MID, clamp(yq / SKY_H, 0, 1))
@@ -322,7 +446,6 @@ local function buildBg()
   return img
 end
 
--- moon ------------------------------------------------------------------------
 local function drawMoon(img, r)
   if r <= 0 then return end
   local cx, cy = MOON.cx, MOON.cy
@@ -350,6 +473,41 @@ local function drawMoon(img, r)
       if col then put(img, x, y, col) end
     end
   end
+end
+
+local function sunPos(f)
+  local core, edge = hex(TH.sun[1]), hex(TH.sun[2])
+  if not TH.sunMove then
+    return MOON.cx, MOON.cy + 2, MOON.r - 1, core, edge
+  end
+  local r = 16
+  local cx = W - 70
+  if ORIENT == "portrait" then r = 20; cx = W - 68 end
+  local t = (f - 1) / (FRAMES - 1)
+  local cy
+  if TH.sunMove > 0 then cy = (SKY_H - r - 20) + 8 * t else cy = (SKY_H - r - 4) - 12 * t end
+  return cx, round(cy), r, core, edge
+end
+
+local function drawSun(img, f)
+  local cx, cy, r, core, edge = sunPos(f)
+  for y = cy - r - 10, cy + r + 10 do
+    for x = cx - r - 10, cx + r + 10 do
+      local dx, dy = x - cx, y - cy
+      local d2 = dx * dx + dy * dy
+      if d2 <= r * r then
+        if d2 > (r - 2) * (r - 2) then put(img, x, y, edge) else put(img, x, y, core) end
+      elseif d2 <= (r + 4) * (r + 4) then
+        put(img, x, y, withAlpha(edge, 80))
+      elseif d2 <= (r + 10) * (r + 10) then
+        put(img, x, y, withAlpha(edge, 35))
+      end
+    end
+  end
+end
+
+local function drawCelestial(img, f)
+  if TH.celestial == "moon" then drawMoon(img, moonRadius(f)) else drawSun(img, f) end
 end
 
 -- letters ---------------------------------------------------------------------
@@ -488,38 +646,223 @@ local function drawUnderline(img, f)
   end
 end
 
--- city ------------------------------------------------------------------------
+-- windows shared by both city styles -------------------------------------------
+local function windowColor(b, hsh, f)
+  local lit
+  if b.far then lit = (hsh % 100) < TH.litFar else lit = (hsh % 100) < TH.litNear end
+  if TH.blink and (hsh % 9) == 0 then lit = ((f + hsh) % (60 * T)) < 30 * T end
+  if TH.glass then
+    if b.far then return WIN_FAR end
+    if lit then return WIN_LIT end
+    return WIN_DARK
+  end
+  if not lit then return nil end
+  if b.far then return WIN_FAR end
+  if (hsh % 5) == 0 then return WIN_WARM end
+  return WIN_LIT
+end
+
+-- street: side view, scrolling right to left -------------------------------------
+local farRow, nearRow = {}, {}
+local function genRow(minW, maxW, minH, maxH, gapMax, far)
+  local list = {}
+  local x = 0
+  local id = 0
+  while x < S.strip - 8 do
+    local w = minW + rnd(maxW - minW + 1)
+    local h = minH + rnd(maxH - minH + 1)
+    if x + w > S.strip then w = S.strip - x end
+    id = id + 1
+    local b = { x = x, w = w, h = h, id = id, far = far }
+    if far then
+      b.c, b.ws, b.step = FAR_BUILDING, 1, 3
+      if ORIENT == "portrait" then b.ws, b.step = 2, 4 end
+    else
+      b.c, b.ws, b.step = NEAR_COLS[rnd(3) + 1], 2, 4
+      if ORIENT == "portrait" then b.ws, b.step = 3, 5 end
+      b.ant = (rnd(4) == 0)
+    end
+    list[#list + 1] = b
+    x = x + w + rnd(gapMax + 1)
+  end
+  return list
+end
+if S then
+  farRow = genRow(S.farB[1], S.farB[2], S.farB[3], S.farB[4], 3, true)
+  nearRow = genRow(S.nearB[1], S.nearB[2], S.nearB[3], S.nearB[4], 2, false)
+end
+
+local function drawStreetBuilding(img, b, sx, f)
+  local top = S.sidewalkY - b.h
+  fillRect(img, sx, top, b.w, b.h, b.c)
+  if not b.far then
+    fillRect(img, sx, top, b.w, 1, mix(b.c, WHITE, TH.roofLight))
+    if b.ant then
+      local ax = sx + math.floor(b.w / 2)
+      local ah = 3 + hash(b.id, 1, 2) % 4
+      fillRect(img, ax, top - ah, 1, ah, POLE_LIT)
+      if (f + hash(b.id, 3, 4)) % (30 * T) < 15 * T then put(img, ax, top - ah - 1, hex("ff4040")) end
+    end
+  end
+  local wy = top + 2
+  if not b.far then wy = top + 3 end
+  while wy + b.ws <= S.sidewalkY - 2 do
+    local wx = sx + 2
+    local col = 0
+    while wx + b.ws <= sx + b.w - 2 do
+      local c = windowColor(b, hash(b.id, col, wy - top), f)
+      if c then fillRect(img, wx, wy, b.ws, b.ws, c) end
+      wx = wx + b.step
+      col = col + 1
+    end
+    wy = wy + b.step + 1
+  end
+end
+
+local function drawStreetRow(img, list, offset, f)
+  for _, b in ipairs(list) do
+    for k = -1, 1 do
+      local sx = b.x - offset + k * S.strip
+      if sx + b.w > 0 and sx < W then drawStreetBuilding(img, b, sx, f) end
+    end
+  end
+end
+
+local function drawStreetGround(img, offset)
+  fillRect(img, 0, S.sidewalkY, W, S.curbY - S.sidewalkY, SIDEWALK)
+  fillRect(img, 0, S.sidewalkY, W, 1, SIDEWALK_EDGE)
+  fillRect(img, 0, S.curbY, W, S.roadY - S.curbY, CURB)
+  fillRect(img, 0, S.curbY, W, 1, CURB_TOP)
+  fillRect(img, 0, S.roadY, W, H - S.roadY, ROAD)
+  for y = S.roadY + 6, H - 1, 6 do fillRect(img, 0, y, W, 1, ROAD_LINE) end
+  fillRect(img, 0, S.roadY, W, 1, EDGE)
+  local first = -(offset % 20) - 20
+  for x = first, W + 20, 20 do fillRect(img, x, S.dashY, 10, 2, DASH) end
+end
+
+local ARM_LEN = 9
+local function drawLampPole(img, sx)
+  local base = S.curbY - 1
+  local top = base - S.poleH
+  fillRect(img, sx, top, 2, S.poleH, POLE)
+  fillRect(img, sx, top, 1, S.poleH, POLE_LIT)
+  fillRect(img, sx - 1, base - 1, 4, 2, POLE)
+  local ex, ey = sx + 1, top
+  for i = 1, ARM_LEN do
+    local rise = round(math.sqrt(i / ARM_LEN) * 4)
+    ex, ey = sx + 1 + i, top - rise
+    fillRect(img, ex, ey, 1, 2, POLE)
+  end
+  put(img, ex, ey, POLE_LIT)
+  local hx = ex - 4
+  fillRect(img, hx, ey + 2, 6, 2, HEAD)
+  fillRect(img, hx, ey + 4, 6, 1, HEAD_LIT)
+  return hx + 3, ey + 5
+end
+
+local function drawLampLight(lights, lcx, ly)
+  local coneH = (H - 6) - ly
+  for yy = 0, coneH do
+    local t = yy / coneH
+    local hw = round(3 + 19 * t)
+    local a = round(58 - 44 * t)
+    for xx = -hw, hw do
+      local frac = math.abs(xx) / math.max(1, hw)
+      local aa = a
+      if frac > 0.75 then aa = round(a * 0.35) elseif frac > 0.45 then aa = round(a * 0.7) end
+      put(lights, lcx + xx, ly + yy, rgba(255, 236, 190, aa))
+    end
+  end
+  for yy = -3, 3 do
+    for xx = -3, 3 do
+      if xx * xx + yy * yy <= 9 then put(lights, lcx + xx, ly - 1 + yy, rgba(255, 245, 210, 85)) end
+    end
+  end
+end
+
+local function drawStreetLamps(img, lights, offset)
+  local first = -(offset % S.lampGap) - S.lampGap
+  for x = first, W + S.lampGap, S.lampGap do
+    local lcx, ly = drawLampPole(img, x + 20)
+    if LAMPS_ON then drawLampLight(lights, lcx, ly) end
+  end
+end
+
+local CAR = {
+  "........BBBBBBBBBB........",
+  ".......BWWWBBWWWWB........",
+  "......BWWWWBBWWWWWB.......",
+  ".....BBBBBBBBBBBBBBB......",
+  "BBBBBBBBBBBBBBBBBBBBBBBB..",
+  "RBBBBBBBBBBBBBBBBBBBBBBBBL",
+  "DDDDDDDDDDDDDDDDDDDDDDDDDD",
+  "...TTT..............TTT...",
+  "..TTHTT............TTHTT..",
+  "..TTHTT............TTHTT..",
+  "...TTT..............TTT...",
+}
+local CAR_W, CAR_H = 26, 11
+local CAR_SPEED = 3
+local CAR_PERIOD = 72 * T
+
+local function carX(f)
+  local k = (f - 1) % CAR_PERIOD
+  return -CAR_W - 4 + k * CAR_SPEED
+end
+
+local function drawCar(img, lights, f)
+  local cx = carX(f)
+  if cx > W or cx + CAR_W < 0 then return end
+  for r = 1, CAR_H do
+    local row = CAR[r]
+    for c = 1, CAR_W do
+      local ch = row:sub(c, c)
+      if ch ~= "." then put(img, cx + c - 1, S.carY + r - 1, CAR_COL[ch]) end
+    end
+  end
+  if not LAMPS_ON then return end
+  local hy = S.carY + 5
+  for i = 1, 16 do
+    local hw = round(1 + i * 0.35)
+    local a = round(75 - i * 4)
+    for yy = -hw, hw do put(lights, cx + CAR_W + i - 1, hy + yy, rgba(255, 240, 180, a)) end
+  end
+  for yy = -1, 1 do
+    for xx = -3, -1 do put(lights, cx + xx, hy + yy, rgba(255, 60, 60, 60)) end
+  end
+end
+
+-- city: perspective road running away from the viewer ---------------------------
 local cityFar, cityNear = {}, {}
 if R then
   local x = -6
   while x < W + 6 do
     local w = R.bw[1] + rnd(R.bw[2] - R.bw[1])
     local h = R.farH[1] + rnd(R.farH[2] - R.farH[1])
-    cityFar[#cityFar + 1] = { x = x, w = w, h = h, c = hex("0e0e1e"), ws = R.winFar[1], step = R.winFar[2], far = true }
+    cityFar[#cityFar + 1] = { x = x, w = w, h = h, c = FAR_BUILDING, ws = R.winFar[1], step = R.winFar[2], far = true, id = #cityFar + 1 }
     x = x + w + rnd(4)
   end
   x = -4
-  local cols = { hex("16162a"), hex("1b1b31"), hex("131324") }
   while x < W + 4 do
     local w = R.bw[1] + 2 + rnd(R.bw[2] - R.bw[1])
     local h = R.nearH[1] + rnd(R.nearH[2] - R.nearH[1])
-    cityNear[#cityNear + 1] = { x = x, w = w, h = h, c = cols[rnd(3) + 1], ws = R.winNear[1], step = R.winNear[2], far = false, ant = (rnd(4) == 0) }
+    cityNear[#cityNear + 1] = { x = x, w = w, h = h, c = NEAR_COLS[rnd(3) + 1], ws = R.winNear[1], step = R.winNear[2], far = false, ant = (rnd(4) == 0), id = 1000 + #cityNear }
     x = x + w + 1 + rnd(3)
   end
 end
 
-local function drawBuildings(img, list, f)
+local function drawCityBuildings(img, list, f)
   for _, b in ipairs(list) do
     local top = SKY_H - b.h
     fillRect(img, b.x, top, b.w, b.h, b.c)
     if not b.far then
-      fillRect(img, b.x, top, b.w, 1, mix(b.c, WHITE, 0.12))
+      fillRect(img, b.x, top, b.w, 1, mix(b.c, WHITE, TH.roofLight))
       if b.ant then
         local ax = b.x + math.floor(b.w / 2)
         local ah = 3 + hash(b.x, 1, 2) % 4
         if ORIENT == "portrait" then ah = ah + 2 end
         fillRect(img, ax, top - ah, 1, ah, POLE_LIT)
-        if (f + hash(b.x, 3, 4)) % 30 < 15 then put(img, ax, top - ah - 1, hex("ff4040")) end
+        if (f + hash(b.x, 3, 4)) % (30 * T) < 15 * T then put(img, ax, top - ah - 1, hex("ff4040")) end
       end
     end
     local wy = top + 2
@@ -527,15 +870,8 @@ local function drawBuildings(img, list, f)
     while wy + b.ws <= SKY_H - 2 do
       local wx = b.x + 2
       while wx + b.ws <= b.x + b.w - 2 do
-        local hsh = hash(b.x, wx, wy)
-        local lit
-        if b.far then lit = (hsh % 100) < 40 else lit = (hsh % 100) < 55 end
-        if (hsh % 9) == 0 then lit = ((f + hsh) % 60) < 30 end
-        if lit then
-          local c = WIN_LIT
-          if b.far then c = WIN_FAR elseif (hsh % 5) == 0 then c = WIN_WARM end
-          fillRect(img, wx, wy, b.ws, b.ws, c)
-        end
+        local c = windowColor(b, hash(b.x, wx, wy), f)
+        if c then fillRect(img, wx, wy, b.ws, b.ws, c) end
         wx = wx + b.step
       end
       wy = wy + b.step + 1
@@ -549,7 +885,7 @@ local function halfWidthAt(y)
   return R.hwFar + (R.hwNear - R.hwFar) * t, t
 end
 
-local function drawGround(img)
+local function drawCityGround(img)
   for y = SKY_H, H - 1 do
     local hw, t = halfWidthAt(y)
     local ew = 0.5 + 1.5 * t
@@ -557,9 +893,9 @@ local function drawGround(img)
     local xl, xr = CX - hw, CX + hw
     local road = mix(ROAD_FAR, ROAD_NEAR, t)
     for x = 0, W - 1 do
-      local c = GROUND
+      local c = GROUND_C
       if x >= xl and x <= xr then c = road
-      elseif x >= xl - sw and x <= xr + sw then c = SIDEWALK end
+      elseif x >= xl - sw and x <= xr + sw then c = SIDEWALK_C end
       if math.abs(x - xl) <= ew or math.abs(x - xr) <= ew then c = EDGE end
       img:drawPixel(x, y, c)
     end
@@ -567,8 +903,11 @@ local function drawGround(img)
   fillRect(img, 0, SKY_H, W, 2, CURB)
 end
 
-local function drawDashes(img, f)
-  local phase = (f * SPEED) % 1
+local CITY_SPEED = 0.1 / T
+local POLE_GAP = 2.0
+
+local function drawCityDashes(img, f)
+  local phase = (f * CITY_SPEED) % 1
   for k = 1, R.maxD do
     local d = k - phase
     if d >= 0.75 then
@@ -580,8 +919,7 @@ local function drawDashes(img, f)
   end
 end
 
--- street light: pole with foot, curved arm over the road, lamp head, light cone onto the road
-local function drawLamp(img, lights, d, side)
+local function drawCityLamp(img, lights, d, side)
   local s = 1 / d
   local yb = math.floor(yAt(d))
   local xo = round(R.lat * s)
@@ -614,6 +952,7 @@ local function drawLamp(img, lights, d, side)
   if dir < 0 then hx = ex - headW + 1 end
   fillRect(img, hx, ey + pw, headW, headH, HEAD)
   fillRect(img, hx, ey + pw + headH, headW, 1, HEAD_LIT)
+  if not LAMPS_ON then return end
 
   local lcx = hx + math.floor(headW / 2)
   local ly = ey + pw + headH + 1
@@ -651,13 +990,13 @@ local function drawLamp(img, lights, d, side)
   end
 end
 
-local function drawLamps(img, lights, f)
-  local phase = (f * SPEED / POLE_GAP) % 1
+local function drawCityLamps(img, lights, f)
+  local phase = (f * CITY_SPEED / POLE_GAP) % 1
   for k = 7, 1, -1 do
     local d = (k - phase) * POLE_GAP + 0.6
     if d >= 0.7 and d <= R.maxD then
-      drawLamp(img, lights, d, -1)
-      drawLamp(img, lights, d, 1)
+      drawCityLamp(img, lights, d, -1)
+      drawCityLamp(img, lights, d, 1)
     end
   end
 end
@@ -665,15 +1004,22 @@ end
 -- build sprite ----------------------------------------------------------------
 local sprite = Sprite(W, H, ColorMode.RGB)
 local bgLayer = sprite.layers[1]; bgLayer.name = "bg"
-local moonLayer = sprite:newLayer(); moonLayer.name = "moon"
+local skyLayer = sprite:newLayer(); skyLayer.name = "sky-objects"
 local shadowLayer = sprite:newLayer(); shadowLayer.name = "shadow"
 local lettersLayer = sprite:newLayer(); lettersLayer.name = "letters"
 local shineLayer = sprite:newLayer(); shineLayer.name = "shine"
 local ulLayer = sprite:newLayer(); ulLayer.name = "underline"
 local titleLayer = sprite:newLayer(); titleLayer.name = "title"
-local cityLayer, lightsLayer
-if R then
-  cityLayer = sprite:newLayer(); cityLayer.name = "city"
+local farLayer, nearLayer, groundLayer, carLayer, lampLayer, lightsLayer
+if S then
+  farLayer = sprite:newLayer(); farLayer.name = "city-far"
+  nearLayer = sprite:newLayer(); nearLayer.name = "city-near"
+  groundLayer = sprite:newLayer(); groundLayer.name = "ground"
+  carLayer = sprite:newLayer(); carLayer.name = "car"
+  lampLayer = sprite:newLayer(); lampLayer.name = "lamps"
+  lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
+elseif R then
+  nearLayer = sprite:newLayer(); nearLayer.name = "city"
   lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
 end
 
@@ -691,36 +1037,55 @@ local bgBase = buildBg()
 
 for f = 1, FRAMES do
   local mask = buildMask(f)
-  local bg = bgBase:clone(); drawStars(bg, f)
-  local moon = Image(W, H, ColorMode.RGB); drawMoon(moon, moonRadius(f))
+  local bg = bgBase:clone()
+  drawClouds(bg, f)
+  drawStars(bg, f)
+  local sky = Image(W, H, ColorMode.RGB); drawCelestial(sky, f)
   local sh = Image(W, H, ColorMode.RGB); drawShadow(sh, mask)
   local lt = Image(W, H, ColorMode.RGB); drawLetters(lt, mask, f)
   local sn = Image(W, H, ColorMode.RGB); drawShine(sn, mask, f)
   local ul = Image(W, H, ColorMode.RGB); drawUnderline(ul, f)
   local ti = Image(W, H, ColorMode.RGB); drawTitle(ti, f)
   setCel(bgLayer, f, bg)
-  setCel(moonLayer, f, moon)
+  setCel(skyLayer, f, sky)
   setCel(shadowLayer, f, sh)
   setCel(lettersLayer, f, lt)
   setCel(shineLayer, f, sn)
   setCel(ulLayer, f, ul)
   setCel(titleLayer, f, ti)
-  if cityLayer then
+  if S then
+    local offNear = f - 1
+    local offFar = math.floor((f - 1) / 2)
+    local far = Image(W, H, ColorMode.RGB); drawStreetRow(far, farRow, offFar, f)
+    local near = Image(W, H, ColorMode.RGB); drawStreetRow(near, nearRow, offNear, f)
+    local ground = Image(W, H, ColorMode.RGB); drawStreetGround(ground, offNear)
+    local car = Image(W, H, ColorMode.RGB)
+    local lamps = Image(W, H, ColorMode.RGB)
+    local lights = Image(W, H, ColorMode.RGB)
+    drawStreetLamps(lamps, lights, offNear)
+    drawCar(car, lights, f)
+    setCel(farLayer, f, far)
+    setCel(nearLayer, f, near)
+    setCel(groundLayer, f, ground)
+    setCel(carLayer, f, car)
+    setCel(lampLayer, f, lamps)
+    setCel(lightsLayer, f, lights)
+  elseif R then
     local city = Image(W, H, ColorMode.RGB)
     local lights = Image(W, H, ColorMode.RGB)
-    drawBuildings(city, cityFar, f)
-    drawBuildings(city, cityNear, f)
-    drawGround(city)
-    drawDashes(city, f)
-    drawLamps(city, lights, f)
-    setCel(cityLayer, f, city)
+    drawCityBuildings(city, cityFar, f)
+    drawCityBuildings(city, cityNear, f)
+    drawCityGround(city)
+    drawCityDashes(city, f)
+    drawCityLamps(city, lights, f)
+    setCel(nearLayer, f, city)
     setCel(lightsLayer, f, lights)
   end
 end
 
 local t1 = sprite:newTag(1, LAND); t1.name = "letters"
-local t2 = sprite:newTag(LAND + 1, TY_DONE); t2.name = "underline+title"
-local t3 = sprite:newTag(TY_DONE + 1, FRAMES); t3.name = "hold"
+local t2 = sprite:newTag(LAND + 1, math.max(LAND + 1, TY_DONE)); t2.name = "underline+title"
+local t3 = sprite:newTag(math.max(LAND + 1, TY_DONE) + 1, FRAMES); t3.name = "hold"
 
 sprite:saveAs(OUT .. NAME .. ".aseprite")
-print("done: design=" .. DESIGN .. " orient=" .. ORIENT .. " canvas=" .. W .. "x" .. H .. " title lines=" .. #titleLines .. " title y=" .. TITLE_Y .. " typing done frame=" .. TY_DONE)
+print("done: design=" .. DESIGN .. " theme=" .. THEME .. " orient=" .. ORIENT .. " canvas=" .. W .. "x" .. H .. " fps=" .. FPS .. " frames=" .. FRAMES .. " title lines=" .. #titleLines .. " typing done frame=" .. TY_DONE)

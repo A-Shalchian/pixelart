@@ -4,10 +4,11 @@ Asset library and prompt manager for 2D pixel art. Every asset is generated from
 
 ## Layout
 
-- `assets/` finished files ready to use. `assets/intros/` holds video intros as MP4 and GIF.
-- `sources/` editable `.aseprite` files, one per rendered asset.
+- `assets/` finished base files ready to use. `assets/intros/` holds the intro videos without a title, one MP4 per design, theme and orientation.
+- `videos/` one folder per video, named `<yyyy-mm-dd> <title>`, holding the intro rendered with that video's title.
+- `sources/` editable `.aseprite` files for the base assets.
 - `prompts/` one markdown file per asset family. Each file has a settings block to edit and the steps Claude follows to rebuild it.
-- `tools/` generators. `intro.lua` and `street.lua` are Aseprite batch scripts. `build.ps1` renders a script to sprite, PNG frames, MP4, GIF and check frames. `tools/legacy/` keeps older scripts.
+- `tools/` generators. `intro.lua` is the Aseprite batch script, `build.ps1` renders a script to sprite, PNG frames, MP4 and check frames. `tools/legacy/` keeps older scripts.
 - `work/` frames and check images, ignored by git.
 
 ## Requirements
@@ -20,13 +21,13 @@ Asset library and prompt manager for 2D pixel art. Every asset is generated from
 
 ```powershell
 cd C:\Users\ryand\Desktop\pixelart
-powershell -ExecutionPolicy Bypass -File .\tools\build.ps1 -Design city -Orient landscape -Title "MY VIDEO TITLE" -Name my-intro
-powershell -ExecutionPolicy Bypass -File .\tools\build.ps1 -Script .\tools\street.lua -Design street -Orient landscape -Title none -Name my-street-intro
+powershell -ExecutionPolicy Bypass -File .\tools\build.ps1 -Design street -Theme night -Orient landscape -Title none
+powershell -ExecutionPolicy Bypass -File .\tools\build.ps1 -Design street -Theme sunset -Orient landscape -Title "MY VIDEO TITLE"
 ```
 
-Parameters: `-Design` (street, city, moon), `-Orient` (landscape 1920x1080, portrait 1080x1920), `-Title` (`none` for no title; an empty string is dropped by `powershell -File`), `-Name` (output file base), `-Scale` (override the export scale), `-Script` (which Lua generator to run).
+Parameters: `-Design` (street, city, moon), `-Theme` (night, day, sunset, sunrise), `-Orient` (landscape 1920x1080, portrait 1080x1920), `-Title` (`none` for the base asset, otherwise the text under ARASH), `-Name` (output file base, default `arash-<design>-<theme>-<orient>`), `-Scale`, `-Fps` (default 30), `-Script` (which Lua generator to run).
 
-Outputs: `assets/intros/<name>.mp4`, `assets/intros/<name>.gif`, `sources/<name>.aseprite`, `work/frames/<name>/f1.png` to `f80.png`, `work/check/<name>-f*.png`.
+Output: H.264 MP4, 30 fps, CRF 14, plus the `.aseprite` source. With `-Title none` they go to `assets/intros/` and `sources/`; with a title they go to `videos/<date> <title>/`. Frames and check images land in `work/`.
 
 ## Prompts
 
