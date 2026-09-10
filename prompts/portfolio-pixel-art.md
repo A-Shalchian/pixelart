@@ -1,6 +1,6 @@
 # Portfolio pixel art plan
 
-Proposal only. Nothing here is built yet. Tell Claude which rows to build and it renders them with the pixelart pipeline and hands over files plus the integration snippet.
+Proposal. Row 1 (hero bust) is built as of 2026-09-10: `portfolio\public\pixelust.png` (copy of `assets\characterust.png`), shown at 3x by `src\components\PixelBust.tsx` beside the photo stack, breathe only, no blink frame yet. The rest is not built. Tell Claude which rows to build and it renders them with the pixelart pipeline and hands over files plus the integration snippet.
 
 ## The site
 
