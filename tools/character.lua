@@ -134,6 +134,7 @@ local FRONT = {
 }
 local FRONT_BLINK = { [8] = ".4 o1 h1 s1 S1 s4 S1 s1 h1 o1 .4" }
 
+-- back: hair fullest in the middle, layered outward, tufts flick out at ear level, tail ends at the collar
 local BACK = {
   ".7 o6 .7",
   ".6 o1 h6 o1 .6",
@@ -142,15 +143,15 @@ local BACK = {
   ".4 o1 H1 h9 o1 .4",
   ".4 o1 h10 o1 .4",
   ".4 o1 h10 o1 .4",
-  ".4 o1 h10 o1 .4",
-  ".4 o1 h10 o1 .4",
-  ".3 o1 h12 o1 .3",
-  ".3 o1 h12 o1 .3",
-  ".3 o1 h12 o1 .3",
-  ".4 o1 t2 h6 t2 o1 .4",
-  ".3 o1 t4 h4 t4 o1 .3",
-  ".3 o1 t1 o1 t2 o1 h2 o1 t2 o1 t1 o1 .3",
-  ".3 o1 t1 o1 t3 o2 t3 o1 t1 o1 .3",
+  ".4 o1 H1 h8 H1 o1 .4",
+  ".3 o1 H1 h10 H1 o1 .3",
+  ".3 o1 H2 h8 H2 o1 .3",
+  ".4 o1 h1 o1 H1 h4 H1 o1 h1 o1 .4",
+  ".7 o1 S1 h2 S1 o1 .7",
+  ".4 o1 t3 T1 h2 T1 t3 o1 .4",
+  ".3 o1 t12 o1 .3",
+  ".3 o1 t1 o1 t8 o1 t1 o1 .3",
+  ".3 o1 t1 o1 t8 o1 t1 o1 .3",
   ".3 o1 t1 o1 t8 o1 t1 o1 .3",
   ".3 o1 t1 o1 t8 o1 t1 o1 .3",
   ".3 o1 s1 o1 t8 o1 s1 o1 .3",
@@ -169,21 +170,22 @@ local BACK = {
   ".4 o12 .4",
 }
 
--- facing right, the mullet hangs on the left side of the sprite
+-- facing right: fringe over the forehead, ear, hair behind the ear, mullet tail behind the neck,
+-- face front at columns 14 to 16 with the chin curving back under the mouth into the jaw
 local RIGHT = {
   ".7 o6 .7",
   ".6 o1 h6 o1 .6",
   ".5 o1 H2 i1 h5 o1 .5",
   ".4 o1 H2 h8 o1 .4",
   ".4 o1 h10 o1 .4",
-  ".4 o1 h7 s1 h1 s1 o1 .4",
+  ".4 o1 h8 s2 o1 .4",
   ".4 o1 h6 s1 h2 s1 o1 .4",
-  ".4 o1 h5 s2 e1 s2 o1 .4",
-  ".4 o1 h4 s5 s1 S1 o1 .3",
-  ".3 o1 h4 s4 m1 s1 o1 .5",
-  ".3 o1 h3 o1 s4 o1 .7",
-  ".4 o1 h2 o1 S2 o1 .9",
-  ".5 o1 t2 S2 t3 o1 .6",
+  ".4 o1 h4 S1 s2 e1 s2 o1 .4",
+  ".4 o1 h4 s3 l1 s2 S1 o1 .3",
+  ".3 o1 h5 s5 m1 o1 .4",
+  ".3 o1 h4 s6 o1 .5",
+  ".4 o1 h2 s3 S2 o2 .6",
+  ".5 o1 h1 t1 S2 t3 o1 .6",
   ".5 o1 t7 o1 .6",
   ".5 o1 t2 o1 t2 o1 t1 o1 .6",
   ".5 o1 t2 o1 t2 o1 t1 o1 .6",
@@ -204,7 +206,7 @@ local RIGHT = {
   ".6 o1 K6 o1 .6",
   ".6 o8 .6",
 }
-local RIGHT_BLINK = { [8] = ".4 o1 h5 s2 S1 s2 o1 .4" }
+local RIGHT_BLINK = { [8] = ".4 o1 h4 S1 s2 S1 s2 o1 .4" }
 
 -- helpers ---------------------------------------------------------------------
 local function expand(row, width, label)
