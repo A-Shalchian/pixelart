@@ -33,11 +33,11 @@ Letters: `o` outline, `h` `H` `i` hair dark, mid, highlight, `s` `S` `l` skin ba
 
 Where things are in `BUST` (row numbers count from 1):
 - rows 3 to 12 hair top and volume, rows 13 to 18 fringe over the forehead, small skin gaps and strands down to the brows
-- rows 18 and 19 eyebrows, rows 21 and 22 eyes, rows 23 to 25 nose, rows 29 to 31 mouth
+- row 18 eyebrows (one pixel row, six wide, the fringe strand tips touch them), row 19 only the single taper pixel at each outer brow tip, rows 21 and 22 eyes, rows 23 to 25 nose, rows 29 to 31 mouth
 - rows 23 to 39 mullet: sides five wide at the cheeks, flaring to seven at the jaw, tapering behind the neck onto the shoulders
 - rows 35 to 37 neck, rows 38 to 41 collar and shoulders, rows 42 to 48 chain and pendant
 
-In the body sprites: rows 1 to 4 hair top, 5 fringe, 6 brows, 8 eyes, 9 nose, 10 mouth, 10 to 12 mullet tips beside the neck, 13 to 22 torso and arms, 23 to 25 hands and belt line, 26 to 29 legs, 30 to 32 shoes.
+In the body sprites: rows 1 to 4 hair top, 5 fringe, 6 brows (front: two pixels wide, one row; side: one pixel), 8 eyes, 9 nose, 10 mouth, 10 to 12 mullet tips beside the neck, 13 to 22 torso and arms, 23 to 25 hands and belt line, 26 to 29 legs, 30 to 32 shoes.
 - `BACK`: rows 8 to 10 mid tone layers at the sides, row 9 and 10 tufts flick out at ear level, row 11 the center tail narrows and row 12 shows neck skin either side of it, row 13 the tail ends on the collar.
 - `RIGHT`: row 6 forehead under the fringe, 7 brow, 8 ear (`S`) and eye, 9 cheek light and nose tip at column 16, 10 lips at column 15, 11 chin front pulled back one pixel, 12 jaw with the shaded chin underside and the two pixel outline curve, 13 neck. The mullet tail is columns 4 to 6 on rows 10 to 13, behind the neck.
 
