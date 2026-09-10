@@ -70,3 +70,5 @@ Get-ChildItem "$check\$Name-*.png" | Select-Object -ExpandProperty FullName
 
 "== outputs"
 Get-ChildItem $mp4, $sprite | Select-Object FullName, Length
+
+if (Test-Path "$PSScriptRoot\manifest.ps1") { & "$PSScriptRoot\manifest.ps1" | Out-Null; "manifest refreshed" }

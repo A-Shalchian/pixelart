@@ -15,6 +15,7 @@ NOTES: none
   - `street` side view, whole scene scrolls right to left: apartments in two parallax rows, sidewalk, flat road at the bottom, street lamps, one car driving left to right. ARASH rises from behind the buildings.
   - `city` perspective road running away from the viewer, apartments across the middle, street lamps on both sides. ARASH rises from behind the buildings.
   - `moon` plain background, moon or sun top right, ARASH drops in from the top.
+  - `blocks` blocky terrain for Minecraft videos: grass, dirt and stone blocks, trees, tufts and flowers, stepped hills behind, torches at night. Scrolls right to left, ARASH rises from behind the terrain.
 - THEME: `night` (dark sky, stars, moon, lit windows, lamps on), `day` (blue sky, sun, clouds, grey buildings, lamps off), `sunset` (purple to orange sky, sun sinking behind the buildings, lamps on), `sunrise` (blue to pink sky, sun rising behind the buildings, lamps on).
 - ORIENT is `landscape` (1920x1080, normal YouTube video) or `portrait` (1080x1920, Shorts).
 - TITLE is the sentence under the blue underline. Uppercase only, letters, digits and . , ! ? ' - : / & + # % ( ). Landscape fits about 49 characters on one line, portrait wraps to up to 3 lines of about 19 characters. Write `none` for no title.
@@ -51,6 +52,7 @@ powershell -ExecutionPolicy Bypass -File .\tools\build.ps1 -Design city -Theme s
 - Timeline: letters 0 to 1.8 s, underline 1.9 to 2.3 s, shine pass 2.0 to 2.9 s, moon 2.1 to 2.5 s, title typing from 2.4 s, hold at the end.
 - `street`: near row, road dashes, lamps move 1 px per frame right to left, far row 1 px every 2 frames, clouds about 1 px every 4 frames. Lamps every 80 px. One car left to right at 3 px per frame, one pass every 4.8 s. Nothing else on the road.
 - `city`: road scrolls toward the viewer at 0.05 road units per frame. Lamp pairs every 2 road units.
+- `blocks`: 8 px blocks in landscape, 9 px in portrait, terrain and trees move 1 px per frame right to left, hills 1 px every 2 frames. Trees every 6 to 12 blocks, torches every 9 to 11 blocks (none in the day theme), flames flicker every 8 frames. Original blocky art only, no copied game textures.
 
 ## Files
 

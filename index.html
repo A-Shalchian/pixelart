@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pixelart</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #07070e;
+    --panel: #10101c;
+    --line: #232238;
+    --text: #e6e8f2;
+    --muted: #8d8ab0;
+    --blue: #3aa8ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  header {
+    padding: 36px 24px 20px;
+    border-bottom: 2px solid var(--line);
+  }
+  h1, h2 {
+    font-family: "Press Start 2P", "Courier New", monospace;
+    font-weight: normal;
+    letter-spacing: 1px;
+  }
+  h1 { font-size: 22px; margin: 0 0 12px; color: #fff; }
+  h1 span { color: var(--blue); }
+  h2 { font-size: 13px; margin: 40px 0 16px; color: var(--muted); }
+  header p { margin: 0; color: var(--muted); max-width: 720px; }
+  main { padding: 0 24px 60px; max-width: 1400px; margin: 0 auto; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .card video {
+    display: block;
+    width: 100%;
+    background: #000;
+    aspect-ratio: 16 / 9;
+    object-fit: contain;
+  }
+  .card.portrait video { aspect-ratio: 16 / 9; }
+  .card .meta { padding: 12px 14px; }
+  .card .name { font-family: "Press Start 2P", "Courier New", monospace; font-size: 10px; color: #fff; word-break: break-all; line-height: 1.7; }
+  .tags { margin: 8px 0 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; padding: 2px 8px; border-radius: 3px; background: #1a1a2e; color: #cfd3e6; border: 1px solid var(--line); }
+  .tag.theme-night { border-color: #4a4a7a; }
+  .tag.theme-day { border-color: #3f8fe0; }
+  .tag.theme-sunset { border-color: #c24a3a; }
+  .tag.theme-sunrise { border-color: #e07a8c; }
+  .small { color: var(--muted); font-size: 12px; }
+  .small a { color: var(--blue); text-decoration: none; }
+  .screens { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+  .screen {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 16px;
+  }
+  .screen a.open {
+    display: inline-block;
+    margin: 6px 8px 6px 0;
+    padding: 6px 12px;
+    background: #1a1a2e;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 13px;
+  }
+  .screen a.open:hover { border-color: var(--blue); }
+  code { background: #1a1a2e; padding: 1px 6px; border-radius: 3px; font-size: 13px; }
+  ul.plain { padding-left: 18px; color: #cfd3e6; }
+  ul.plain li { margin: 4px 0; }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<header>
+  <h1>PIXEL<span>ART</span></h1>
+  <p>Generated pixel art assets. Intros without text are the reusable library, per video renders live in their own folder. Hover a card to play it.</p>
+</header>
+<main>
+  <h2>STREAM SCREENS</h2>
+  <div class="screens">
+    <div class="screen">
+      <strong>Starting soon</strong>
+      <div class="small">Countdown with <code>?until=21:30</code>.</div>
+      <a class="open" href="web/screens/starting-soon.html" target="_blank">Open</a>
+      <a class="open" href="web/screens/starting-soon.html?theme=night" target="_blank">Night</a>
+      <a class="open" href="web/screens/starting-soon.html?theme=day" target="_blank">Day</a>
+      <a class="open" href="web/screens/starting-soon.html?theme=sunset" target="_blank">Sunset</a>
+      <a class="open" href="web/screens/starting-soon.html?theme=sunrise" target="_blank">Sunrise</a>
+    </div>
+    <div class="screen">
+      <strong>Be right back</strong>
+      <div class="small">Countdown with <code>?until=HH:MM</code> shows BACK IN.</div>
+      <a class="open" href="web/screens/brb.html" target="_blank">Open</a>
+      <a class="open" href="web/screens/brb.html?theme=night" target="_blank">Night</a>
+      <a class="open" href="web/screens/brb.html?theme=day" target="_blank">Day</a>
+      <a class="open" href="web/screens/brb.html?theme=sunset" target="_blank">Sunset</a>
+      <a class="open" href="web/screens/brb.html?theme=sunrise" target="_blank">Sunrise</a>
+    </div>
+    <div class="screen">
+      <strong>Stream offline</strong>
+      <div class="small">Add <code>?sub=BACK TOMORROW 7PM</code> for a line under the clock.</div>
+      <a class="open" href="web/screens/offline.html" target="_blank">Open</a>
+      <a class="open" href="web/screens/offline.html?theme=night" target="_blank">Night</a>
+      <a class="open" href="web/screens/offline.html?theme=day" target="_blank">Day</a>
+      <a class="open" href="web/screens/offline.html?theme=sunset" target="_blank">Sunset</a>
+      <a class="open" href="web/screens/offline.html?theme=sunrise" target="_blank">Sunrise</a>
+    </div>
+  </div>
+  <p class="small" style="margin-top:14px">
+    Theme follows the real time of day (sunrise and sunset for Toronto, browser timezone). Params:
+    <code>theme=night|day|sunset|sunrise</code> forces one,
+    <code>tz=America/Toronto</code> forces a timezone,
+    <code>clock=12|24|off</code>,
+    <code>label=TEXT</code>,
+    <code>sub=TEXT</code>,
+    <code>until=HH:MM</code> countdown,
+    <code>logo=0</code> hides ARASH.
+    OBS: Browser Source, 1920 x 1080, point it at the file or the GitHub Pages URL. Details in <a href="prompts/stream-screens.md">prompts/stream-screens.md</a>.
+  </p>
+
+  <h2>LIBRARY</h2>
+  <div class="grid" id="library"></div>
+
+  <h2>VIDEOS</h2>
+  <div class="grid" id="videos"></div>
+
+  <h2>PROMPTS</h2>
+  <ul class="plain">
+    <li><a href="prompts/arash-intro.md" class="small">prompts/arash-intro.md</a> <span class="small">intro settings and rules</span></li>
+    <li><a href="prompts/stream-screens.md" class="small">prompts/stream-screens.md</a> <span class="small">OBS setup and day cycle</span></li>
+  </ul>
+  <p class="small" id="generated"></p>
+</main>
+<script src="web/manifest.js"></script>
+<script>
+  (function () {
+    const m = window.PIXELART_MANIFEST || { items: [], generated: "" };
+    function fmtSize(n) { return n > 1048576 ? (n / 1048576).toFixed(1) + " MB" : Math.round(n / 1024) + " KB"; }
+    function card(it) {
+      const div = document.createElement("div");
+      div.className = "card " + (it.orient || "");
+      const v = document.createElement("video");
+      v.src = it.path;
+      v.muted = true;
+      v.loop = true;
+      v.playsInline = true;
+      v.preload = "metadata";
+      v.controls = true;
+      v.addEventListener("mouseenter", function () { v.play().catch(function () {}); });
+      v.addEventListener("mouseleave", function () { v.pause(); });
+      div.appendChild(v);
+      const meta = document.createElement("div");
+      meta.className = "meta";
+      const tags = [];
+      if (it.design) tags.push('<span class="tag">' + it.design + "</span>");
+      if (it.theme) tags.push('<span class="tag theme-' + it.theme + '">' + it.theme + "</span>");
+      if (it.orient) tags.push('<span class="tag">' + (it.orient === "portrait" ? "1080x1920" : "1920x1080") + "</span>");
+      meta.innerHTML = '<div class="name">' + it.name + "</div>" +
+        '<div class="tags">' + tags.join("") + "</div>" +
+        '<div class="small">' + fmtSize(it.size) + " &middot; " + it.mtime + (it.video ? " &middot; " + it.video : "") +
+        ' &middot; <a href="' + it.path + '" download>download</a></div>';
+      div.appendChild(meta);
+      return div;
+    }
+    const lib = document.getElementById("library");
+    const vid = document.getElementById("videos");
+    let nl = 0, nv = 0;
+    for (const it of m.items) {
+      if (it.group === "video") { vid.appendChild(card(it)); nv++; } else { lib.appendChild(card(it)); nl++; }
+    }
+    if (!nl) lib.innerHTML = '<p class="empty">No library renders yet. Run tools/build.ps1 with -Title none, then tools/manifest.ps1.</p>';
+    if (!nv) vid.innerHTML = '<p class="empty">No per video renders yet. Run tools/build.ps1 with a -Title, then tools/manifest.ps1.</p>';
+    document.getElementById("generated").textContent = m.generated ? "Manifest generated " + m.generated + ". Regenerate with tools/manifest.ps1." : "No manifest found. Run tools/manifest.ps1.";
+  })();
+</script>
+</body>
+</html>

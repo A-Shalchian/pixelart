@@ -8,9 +8,14 @@ Asset library and prompt manager for 2D pixel art. Every asset is generated from
 
 The samples are 640x360 GIF previews. The real renders are 1920x1080 or 1080x1920 MP4 at 30 fps.
 
+## Web
+
+- Gallery: open `index.html` or https://a-shalchian.github.io/pixelart/ to preview every render without opening the folder.
+- Stream screens for OBS Browser Source, 1920x1080: `web/screens/starting-soon.html`, `brb.html`, `offline.html`. Live clock, optional countdown, theme picked from the real sunrise and sunset at your location. Setup and query params in `prompts/stream-screens.md`.
+
 ## Layout
 
-- `assets/` finished base files ready to use. `assets/intros/` holds the intro videos without a title, one MP4 per design, theme and orientation.
+- `assets/` finished base files ready to use. `assets/intros/` holds the intro videos without a title, one MP4 per design, theme and orientation. Designs: street, city, blocks, moon.
 - `videos/` one folder per video, named `<yyyy-mm-dd> <title>`, holding the intro rendered with that video's title.
 - `sources/` editable `.aseprite` files for the base assets.
 - `prompts/` one markdown file per asset family. Each file has a settings block to edit and the steps Claude follows to rebuild it.

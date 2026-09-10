@@ -1,6 +1,6 @@
 -- Aseprite batch script: ARASH pixel-art video intro.
 -- Params (all optional):
---   --script-param design=street|city|moon
+--   --script-param design=street|city|moon|blocks
 --   --script-param orient=landscape|portrait   (landscape 320x180 -> x6 = 1920x1080, portrait 270x480 -> x4 = 1080x1920)
 --   --script-param theme=night|day|sunset|sunrise
 --   --script-param title="..."                 ("none" = no title)
@@ -69,6 +69,7 @@ local THEMES = {
     pole = "3c3c54", poleLit = "6a6a84", head = "4a4a60", headLit = "fff3c4",
     shadow = "232238", outline = "121126", titleShadow = "05050c",
     star = { "34324f", "8d8ab0" },
+    blocks = { grass = "24522e", grassTop = "3a7a44", dirt = "4a3424", stone = "3a3a48", leaf = "2a5c33", leafDark = "1c4024", log = "4a3322", hills = "121a2c", flowerA = "b03838", flowerB = "c0a030" },
   },
   day = {
     sky = { "3f8fe0", "7fbdf0", "cfe8fb" }, flat = "5aa3e8", stars = 0, starTop = 0,
@@ -83,6 +84,7 @@ local THEMES = {
     shadow = "22304a", outline = "121a2e", titleShadow = "0d1830",
     star = { "34324f", "8d8ab0" },
     sun = { "fff6b0", "ffe066" },
+    blocks = { grass = "4fa04a", grassTop = "7ccf5a", dirt = "8a5a34", stone = "8d8d96", leaf = "3f9a3c", leafDark = "2f7a2e", log = "6b4a2c", hills = "6f9c8f", flowerA = "e04848", flowerB = "f0d048" },
   },
   sunset = {
     sky = { "2a1a4e", "c24a3a", "ffb35a" }, flat = "6a2a4a", stars = 0.25, starTop = 0.35,
@@ -97,6 +99,7 @@ local THEMES = {
     shadow = "3a1a2e", outline = "1a0e22", titleShadow = "1a0a18",
     star = { "4a3a5a", "b8a0c0" },
     sun = { "fff0a0", "ff9a3a" }, sunMove = 1,
+    blocks = { grass = "4a6a3a", grassTop = "8a9a4a", dirt = "6a4030", stone = "5a4a58", leaf = "4a6a38", leafDark = "34502a", log = "5a3a28", hills = "3a2448", flowerA = "d04040", flowerB = "e0b040" },
   },
   sunrise = {
     sky = { "1a2a5e", "e07a8c", "ffd27a" }, flat = "2a3a6a", stars = 0.2, starTop = 0.35,
@@ -111,12 +114,13 @@ local THEMES = {
     shadow = "1e2a44", outline = "121a2e", titleShadow = "0a1020",
     star = { "3a4260", "b0b8d0" },
     sun = { "fff4b0", "ffb050" }, sunMove = -1,
+    blocks = { grass = "436a44", grassTop = "7a9a52", dirt = "5e4232", stone = "56505e", leaf = "3f6a3e", leafDark = "2c4c2c", log = "563a2a", hills = "34405c", flowerA = "d04848", flowerB = "e8c048" },
   },
 }
 local TH = THEMES[THEME] or THEMES.night
 
 -- layout per design and orientation -------------------------------------------
-local D, R, S
+local D, R, S, K
 if DESIGN == "moon" then
   if ORIENT == "landscape" then
     D = { scale = 6, gap = 6, y0 = 36, moon = { cx = 296, cy = 24, r = 13 }, titleScale = 1, mode = "drop", skyH = 112 }
@@ -134,6 +138,15 @@ elseif DESIGN == "city" then
     R = { hwFar = 6, hwNear = 114, lat = 118, poleH = 115, arm = 13, head = 7, cone = 38, dashW = 4,
           sidewalk = 15, farH = { 70, 120 }, nearH = { 35, 83 }, bw = { 18, 42 }, winNear = { 3, 5 }, winFar = { 2, 4 },
           maxD = 14 }
+  end
+elseif DESIGN == "blocks" then
+  -- k values are block counts from the bottom edge; skyH sits 2 px under the lowest surface so the letters start hidden
+  if ORIENT == "landscape" then
+    D = { scale = 5, gap = 5, y0 = 10, moon = { cx = 292, cy = 24, r = 13 }, titleScale = 1, mode = "rise", skyH = 134 }
+    K = { block = 8, stripBlocks = 96, kMin = 6, kMax = 9, hillMin = 9, hillMax = 12, trunkMax = 3, minTreeTop = 88 }
+  else
+    D = { scale = 5, gap = 5, y0 = 95, moon = { cx = 222, cy = 50, r = 16 }, titleScale = 2, mode = "rise", skyH = 365 }
+    K = { block = 9, stripBlocks = 72, kMin = 13, kMax = 16, hillMin = 16, hillMax = 20, trunkMax = 4, minTreeTop = 226 }
   end
 else
   DESIGN = "street"
@@ -663,6 +676,9 @@ local function windowColor(b, hsh, f)
 end
 
 -- street: side view, scrolling right to left -------------------------------------
+-- scene sections live in do blocks: the main chunk is close to Lua's 200 local limit
+local Street = {}
+do
 local farRow, nearRow = {}, {}
 local function genRow(minW, maxW, minH, maxH, gapMax, far)
   local list = {}
@@ -831,8 +847,13 @@ local function drawCar(img, lights, f)
     for xx = -3, -1 do put(lights, cx + xx, hy + yy, rgba(255, 60, 60, 60)) end
   end
 end
+Street.farRow, Street.nearRow = farRow, nearRow
+Street.drawRow, Street.drawGround, Street.drawLamps, Street.drawCar = drawStreetRow, drawStreetGround, drawStreetLamps, drawCar
+end
 
 -- city: perspective road running away from the viewer ---------------------------
+local City = {}
+do
 local cityFar, cityNear = {}, {}
 if R then
   local x = -6
@@ -1000,6 +1021,206 @@ local function drawCityLamps(img, lights, f)
     end
   end
 end
+City.far, City.near = cityFar, cityNear
+City.drawBuildings, City.drawGround, City.drawDashes, City.drawLamps = drawCityBuildings, drawCityGround, drawCityDashes, drawCityLamps
+end
+
+-- blocks: blocky terrain scrolling right to left ---------------------------------
+local Blocks = {}
+do
+local BLK = {}
+local terrain = { cols = {}, hills = {} }
+local function smoothTail(hs, n)
+  -- pull the last four columns toward the first so the strip tiles without a cliff
+  local a = hs[n - 4]
+  for i = 1, 4 do hs[n - 4 + i] = round(a + (hs[1] - a) * i / 4) end
+end
+if K then
+  for k, v in pairs(TH.blocks) do BLK[k] = hex(v) end
+  local n = K.stripBlocks
+  local hs = {}
+  local h = K.kMin + rnd(K.kMax - K.kMin + 1)
+  for c = 1, n do
+    hs[c] = h
+    local r = rnd(10)
+    local step = 0
+    if r < 3 then step = 1 elseif r < 6 then step = -1 elseif r == 9 then step = 2 * (rnd(2) * 2 - 1) end
+    h = clamp(h + step, K.kMin, K.kMax)
+  end
+  smoothTail(hs, n)
+  local hh = {}
+  local hv = K.hillMin + rnd(K.hillMax - K.hillMin + 1)
+  for c = 1, n do
+    if c % 3 == 1 then hv = clamp(hv + rnd(3) - 1, K.hillMin, K.hillMax) end
+    hh[c] = hv
+  end
+  smoothTail(hh, n)
+  local nextTree = 2 + rnd(5)
+  local nextTorch = 5 + rnd(4)
+  for c = 1, n do
+    local col = { h = hs[c], dirt = 2 + hash(c, 1, 1) % 2, prop = nil }
+    local top = H - col.h * K.block
+    if c >= nextTree then
+      local trunk = math.min(K.trunkMax, math.floor((top - K.minTreeTop) / K.block) - 2)
+      if trunk >= 2 and c < n - 1 and c > 1 then
+        col.prop = "tree"; col.trunk = trunk
+        nextTree = c + 6 + rnd(7)
+        if nextTorch == c then nextTorch = c + 1 end
+      else
+        nextTree = c + 1
+      end
+    end
+    if not col.prop and c >= nextTorch then
+      col.prop = "torch"
+      nextTorch = c + 9 + rnd(3)
+    end
+    if not col.prop then
+      local hsh = hash(c, 5, 5)
+      if hsh % 13 == 0 then col.prop = "flower" elseif hsh % 5 == 0 then col.prop = "grass" end
+    end
+    terrain.cols[c] = col
+    terrain.hills[c] = hh[c]
+  end
+end
+
+local function shadeBlock(img, x, y, c)
+  local B = K.block
+  fillRect(img, x, y, B, B, c)
+  local dark = mix(c, BLACK, 0.3)
+  fillRect(img, x, y + B - 1, B, 1, dark)
+  fillRect(img, x + B - 1, y, 1, B, dark)
+end
+
+local function drawSpecks(img, x, y, base, seedA, seedB, count, amt)
+  local B = K.block
+  for i = 1, count do
+    local hsh = hash(seedA, seedB, i)
+    put(img, x + hsh % (B - 2), y + math.floor(hsh / 7) % (B - 2), mix(base, BLACK, amt))
+  end
+end
+
+local function drawTree(img, sx, top, trunk, c)
+  local B = K.block
+  local bark = mix(BLK.log, BLACK, 0.25)
+  for t = 1, trunk do
+    local y = top - t * B
+    shadeBlock(img, sx, y, BLK.log)
+    fillRect(img, sx + 2, y, 1, B - 1, bark)
+    fillRect(img, sx + B - 3, y, 1, B - 1, mix(BLK.log, WHITE, 0.12))
+  end
+  local ty = top - trunk * B
+  shadeBlock(img, sx - B, ty, BLK.leafDark)
+  shadeBlock(img, sx + B, ty, BLK.leafDark)
+  for dx = -1, 1 do shadeBlock(img, sx + dx * B, ty - B, BLK.leaf) end
+  shadeBlock(img, sx - B, ty - 2 * B, BLK.leafDark)
+  shadeBlock(img, sx, ty - 2 * B, BLK.leaf)
+  shadeBlock(img, sx + B, ty - 2 * B, BLK.leafDark)
+  if hash(c, 7, 7) % 2 == 0 then put(img, sx + B + 1, ty - 2 * B + 1, mix(BLK.leaf, WHITE, 0.2)) end
+end
+
+local function drawTorch(img, lights, sx, top, f)
+  local B = K.block
+  local x = sx + math.floor(B / 2) - 1
+  fillRect(img, x, top - 4, 1, 4, BLK.log)
+  local orange, yellow = hex("ffb340"), hex("ffe890")
+  if math.floor((f - 1) / 8) % 2 == 0 then
+    put(img, x, top - 6, yellow); put(img, x + 1, top - 6, orange)
+    put(img, x, top - 5, orange); put(img, x + 1, top - 5, orange)
+  else
+    put(img, x, top - 7, yellow)
+    put(img, x, top - 6, orange); put(img, x + 1, top - 6, yellow)
+    put(img, x, top - 5, orange); put(img, x + 1, top - 5, orange)
+  end
+  for yy = -8, 8 do
+    for xx = -8, 8 do
+      local q = xx * xx + yy * yy
+      if q <= 64 then
+        local a = 28
+        if q <= 20 then a = 60 end
+        put(lights, x + xx, top - 5 + yy, rgba(255, 190, 90, a))
+      end
+    end
+  end
+  for yy = -2, 2 do
+    for xx = -11, 11 do
+      if (xx * xx) / 121 + (yy * yy) / 4 <= 1 then put(lights, x + xx, top + yy, rgba(255, 200, 110, 35)) end
+    end
+  end
+end
+
+local function drawTuft(img, sx, top)
+  local B = K.block
+  local x = sx + math.floor(B / 2) - 1
+  put(img, x, top - 2, BLK.grassTop); put(img, x + 2, top - 2, BLK.grassTop)
+  put(img, x, top - 1, BLK.grassTop); put(img, x + 1, top - 1, BLK.grassTop); put(img, x + 2, top - 1, BLK.grassTop)
+  put(img, x + 1, top - 3, BLK.grassTop)
+end
+
+local function drawFlower(img, sx, top, c)
+  local B = K.block
+  local x = sx + math.floor(B / 2) - 1
+  fillRect(img, x + 1, top - 3, 1, 3, BLK.grassTop)
+  local head = BLK.flowerA
+  if hash(c, 9, 9) % 2 == 0 then head = BLK.flowerB end
+  fillRect(img, x, top - 5, 2, 2, head)
+  put(img, x + 1, top - 5, mix(head, WHITE, 0.3))
+end
+
+local function drawTerrainColumn(img, lights, c, sx, f)
+  local B = K.block
+  local col = terrain.cols[c]
+  local top = H - col.h * B
+  for row = 0, col.h - 1 do
+    local y = top + row * B
+    if row == 0 then
+      shadeBlock(img, sx, y, BLK.grass)
+      fillRect(img, sx, y, B - 1, 2, BLK.grassTop)
+      put(img, sx + hash(c, 2, 2) % (B - 1), y + 2, BLK.grassTop)
+    elseif row <= col.dirt then
+      shadeBlock(img, sx, y, BLK.dirt)
+      drawSpecks(img, sx, y, BLK.dirt, c, row, 3, 0.25)
+    else
+      shadeBlock(img, sx, y, BLK.stone)
+      drawSpecks(img, sx, y, BLK.stone, c, row, 2, 0.22)
+      put(img, sx + 1 + hash(c, row, 40) % (B - 3), y + 1 + hash(c, row, 41) % (B - 3), mix(BLK.stone, WHITE, 0.12))
+    end
+  end
+  if col.prop == "tree" then drawTree(img, sx, top, col.trunk, c)
+  elseif col.prop == "torch" then
+    if LAMPS_ON then drawTorch(img, lights, sx, top, f) else drawTuft(img, sx, top) end
+  elseif col.prop == "grass" then drawTuft(img, sx, top)
+  elseif col.prop == "flower" then drawFlower(img, sx, top, c) end
+end
+
+local function drawTerrain(img, lights, offset, f)
+  local B = K.block
+  local strip = K.stripBlocks * B
+  for c = 1, K.stripBlocks do
+    for k = -1, 1 do
+      local sx = (c - 1) * B - offset + k * strip
+      if sx + 2 * B > 0 and sx - B < W then drawTerrainColumn(img, lights, c, sx, f) end
+    end
+  end
+end
+
+local function drawHills(img, offset)
+  local B = K.block
+  local strip = K.stripBlocks * B
+  local edge = mix(BLK.hills, WHITE, 0.1)
+  for c = 1, K.stripBlocks do
+    for k = -1, 1 do
+      local sx = (c - 1) * B - offset + k * strip
+      if sx + B > 0 and sx < W then
+        local top = H - terrain.hills[c] * B
+        fillRect(img, sx, top, B, H - top, BLK.hills)
+        fillRect(img, sx, top, B, 1, edge)
+      end
+    end
+  end
+end
+Blocks.drawTerrain = drawTerrain
+Blocks.drawHills = drawHills
+end
 
 -- build sprite ----------------------------------------------------------------
 local sprite = Sprite(W, H, ColorMode.RGB)
@@ -1020,6 +1241,10 @@ if S then
   lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
 elseif R then
   nearLayer = sprite:newLayer(); nearLayer.name = "city"
+  lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
+elseif K then
+  farLayer = sprite:newLayer(); farLayer.name = "hills"
+  nearLayer = sprite:newLayer(); nearLayer.name = "terrain"
   lightsLayer = sprite:newLayer(); lightsLayer.name = "lights"
 end
 
@@ -1056,14 +1281,14 @@ for f = 1, FRAMES do
   if S then
     local offNear = f - 1
     local offFar = math.floor((f - 1) / 2)
-    local far = Image(W, H, ColorMode.RGB); drawStreetRow(far, farRow, offFar, f)
-    local near = Image(W, H, ColorMode.RGB); drawStreetRow(near, nearRow, offNear, f)
-    local ground = Image(W, H, ColorMode.RGB); drawStreetGround(ground, offNear)
+    local far = Image(W, H, ColorMode.RGB); Street.drawRow(far, Street.farRow, offFar, f)
+    local near = Image(W, H, ColorMode.RGB); Street.drawRow(near, Street.nearRow, offNear, f)
+    local ground = Image(W, H, ColorMode.RGB); Street.drawGround(ground, offNear)
     local car = Image(W, H, ColorMode.RGB)
     local lamps = Image(W, H, ColorMode.RGB)
     local lights = Image(W, H, ColorMode.RGB)
-    drawStreetLamps(lamps, lights, offNear)
-    drawCar(car, lights, f)
+    Street.drawLamps(lamps, lights, offNear)
+    Street.drawCar(car, lights, f)
     setCel(farLayer, f, far)
     setCel(nearLayer, f, near)
     setCel(groundLayer, f, ground)
@@ -1073,12 +1298,20 @@ for f = 1, FRAMES do
   elseif R then
     local city = Image(W, H, ColorMode.RGB)
     local lights = Image(W, H, ColorMode.RGB)
-    drawCityBuildings(city, cityFar, f)
-    drawCityBuildings(city, cityNear, f)
-    drawCityGround(city)
-    drawCityDashes(city, f)
-    drawCityLamps(city, lights, f)
+    City.drawBuildings(city, City.far, f)
+    City.drawBuildings(city, City.near, f)
+    City.drawGround(city)
+    City.drawDashes(city, f)
+    City.drawLamps(city, lights, f)
     setCel(nearLayer, f, city)
+    setCel(lightsLayer, f, lights)
+  elseif K then
+    local hills = Image(W, H, ColorMode.RGB); Blocks.drawHills(hills, math.floor((f - 1) / 2))
+    local ground = Image(W, H, ColorMode.RGB)
+    local lights = Image(W, H, ColorMode.RGB)
+    Blocks.drawTerrain(ground, lights, f - 1, f)
+    setCel(farLayer, f, hills)
+    setCel(nearLayer, f, ground)
     setCel(lightsLayer, f, lights)
   end
 end
