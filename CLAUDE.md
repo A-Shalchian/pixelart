@@ -13,7 +13,7 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 - Character: `prompts\character.md`. Pixel rows in `tools\character.lua`, render with `tools\character.ps1`, results in `assets\character\` and the Character tab of `index.html`. Fix likeness by editing rows, then re-render and look at the 8x PNG.
 - Stinger: `prompts\stinger.md`. `tools\stinger.ps1 -Theme night|day` renders `tools\stinger.lua`, writes WebM and MOV with alpha plus a demo MP4 to `assets\stinger\`. Check frames in `work\check\`.
 - Alerts: `prompts\alerts.md`. Browser page `web\alerts\alert.html`, runner `web\js\alert.js`. Demo with `?demo=1&bg=2a3a2a`.
-- Emotes: `prompts\emotes.md`. Rows in `tools\emotes.lua`, render with `tools\emotes.ps1`, PNGs in `assets\emotes\follower\` and `assets\emotes\sub\`, look at `assets\emotes\preview.png`.
+- Emotes: `prompts\emotes.md`. Meme emotes in `tools\memes.lua`, render with `tools\memes.ps1`, PNG and GIF in `assets\emotes\follower\` and `assets\emotes\sub\`, look at `assets\emotes\preview.png`. Original drawings of meme ideas only, no copied images, no real faces (Twitch rejects both). Propose new ones with the meme source before drawing, the user approves first. The old face set lives in `assets\emotes\face\` (`tools\emotes.lua`, `emotes.ps1`).
 - Portfolio ideas: `prompts\portfolio-pixel-art.md` is a proposal for the user's site (repo `Desktop\portfolio`, shalchian.dev). Do not touch that repo unless asked.
 - After any change: run `tools\manifest.ps1` (build.ps1 does it), commit, push to `origin main`. The user allowed pushing. Pages rebuilds in about a minute.
 
@@ -43,7 +43,7 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 assets/intros/     base intro MP4s, arash-<design>-<theme>-<orient>.mp4
 assets/character/  bust and idle sprites
 assets/stinger/    stinger webm (OBS), mov (Premiere), demo mp4
-assets/emotes/     twitch emotes, follower/ and sub/, three sizes each, preview.png
+assets/emotes/     twitch emotes, follower/ and sub/ (memes, png + anim gif), face/ (old set), three sizes each, preview.png
 sources/           .aseprite files
 videos/            per video renders with titles
 prompts/           one prompt file per asset family

@@ -1,57 +1,66 @@
 # Twitch emotes
 
-Eleven emotes of the pixel character, drawn at 28x28 so one drawing pixel is one screen pixel in chat. Exported at 28, 56 and 112 px, transparent background, PNG. No extension needed, these upload straight into Twitch's own emote slots.
+Meme emotes drawn at 28x28 so one drawing pixel is one screen pixel in chat. Static ones export as PNG, animated ones as GIF, each at 28, 56 and 112 px with a transparent background. No extension needed, these upload straight into Twitch's own emote slots. All original pixel drawings of the meme idea, no copied images and no real faces, which is what Twitch's emote rules require.
 
 ## Sets
 
-Follower emotes (anyone who follows can use them, up to 5 slots):
+Follower emotes (anyone who follows can use them, 5 slots):
 
-| File | Suggested code | Face |
+| File | Suggested code | Drawing | Meme |
+| --- | --- | --- | --- |
+| `follower/hi` | arashHi | shiba head, tongue out, HI badge | Doge |
+| `follower/gg` | arashGG | two fists bumping, sparks, GG badge | fist bump, GG |
+| `follower/lul` | arashLUL | skull with teeth | 💀 "I'm dead" |
+| `follower/pog` | arashPog | komodo head, jaw open | Komodo Hype, Twitch's PogChamp |
+| `follower/f` | arashF | F keycap with a candle | Press F to pay respects |
+
+Subscriber emotes (tier 1 slots):
+
+| File | Suggested code | Drawing | Meme |
+| --- | --- | --- | --- |
+| `sub/stonks` | arashStonks | green arrow up and right, STONKS badge | Stonks |
+| `sub/deal` | arashDeal | pixel sunglasses, DEAL WITH IT | Deal With It |
+| `sub/clown` | arashClown | clown face, rainbow wig | 🤡 clown moment |
+| `sub/copium` | arashCopium | green gas tank labelled COPIUM | Copium |
+| `sub/vibe` | arashVibe | grey cat at a table, paws down | Bongo cat, vibing cat |
+| `sub/rat` | arashRat | grey rat, half closed eyes, SUS badge | Skyblock rat, sus |
+
+Animated (GIF, sub slots, Twitch caps them at 60 frames and 1 MB):
+
+| File | Suggested code | Motion |
 | --- | --- | --- |
-| `follower/hi` | arashHi | smile, waving hand |
-| `follower/gg` | arashGG | happy eyes, grin, GG badge |
-| `follower/lul` | arashLUL | laughing, tears |
-| `follower/pog` | arashPog | wide eyes, open mouth |
-| `follower/f` | arashF | sad brows, frown, tear, F badge |
+| `sub/67-anim` | arash67 | two palms up go up and down against each other beside a 6 and a 7, 6 frames |
+| `sub/deal-anim` | arashDealWithIt | glasses drop onto the doge, DEAL WITH IT pops, 14 frames |
+| `sub/vibe-anim` | arashBongo | cat head bobs one pixel, paws hit the table in turn, 4 frames |
 
-Subscriber emotes (tier 1 slots, more open up with sub points):
+Files: `assets\emotes\<set>\<name>-28.png`, `-56.png`, `-112.png`, and `<name>-anim-28.gif`, `-56.gif`, `-112.gif`. Preview sheet at 4x on the light panel colour: `assets\emotes\preview.png`. Sources: `sources\emotes\<set>-<name>.aseprite`, animated ones end in `-anim`.
 
-| File | Suggested code | Face |
-| --- | --- | --- |
-| `sub/love` | arashLove | heart eyes |
-| `sub/rage` | arashRage | angry brows, gritted teeth, anger mark |
-| `sub/cry` | arashCry | closed sad eyes, tear streams |
-| `sub/sip` | arashSip | half closed eyes, cup |
-| `sub/cool` | arashCool | sunglasses, smirk |
-| `sub/king` | arashKing | crown |
-
-Files: `assets\emotes\<set>\<name>-28.png`, `-56.png`, `-112.png`. Preview sheet at 4x on the light panel colour: `assets\emotes\preview.png`. Sources: `sources\emotes\<set>-<name>.aseprite`.
+The older set drawn from the user's face is kept in `assets\emotes\face\` with `face-preview.png`, sources `sources\emotes\face-*.aseprite`, script `tools\emotes.lua` and `tools\emotes.ps1`.
 
 ## Upload to Twitch
 
 1. Creator Dashboard, Viewer Rewards, Emotes.
 2. Set the emote prefix once (letters only, for example `arash`). Twitch adds the code after it.
-3. Subscriber emotes tab, Add emote, upload the 28, 56 and 112 files as the three sizes. Do the same for follower emotes on that tab. Uploading only the 112 lets Twitch shrink it, which blurs pixel art, so give it all three.
+3. Subscriber emotes tab, Add emote, upload the 28, 56 and 112 files as the three sizes. Same on the follower tab. Animated emotes go in the animated section with the three GIFs. Uploading only the 112 lets Twitch shrink it, which blurs pixel art, so give it all three.
 4. Codes must be unique across Twitch, so if `arashPog` is taken pick another word.
 
-Twitch rules: PNG, under 1 MB each, exact sizes 28, 56, 112, square. Affiliate or Partner needed for any emote slots.
+Twitch rules: PNG or GIF, under 1 MB each, exact sizes 28, 56, 112, square. Affiliate or Partner needed for any emote slots, animated slots too.
 
 ## Re-render
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File C:\Users\ryand\Desktop\pixelart\tools\emotes.ps1
+powershell -ExecutionPolicy Bypass -File C:\Users\ryand\Desktop\pixelart\tools\memes.ps1
 ```
 
-Runs `tools\emotes.lua` in Aseprite, exports the three sizes, then Pillow builds `preview.png`. Look at the preview after every change.
+Runs `tools\memes.lua` in Aseprite, exports the three sizes (PNG or GIF), then Pillow builds `preview.png` and prints the frame count and byte size of every GIF. Look at the preview after every change. For motion, dump frames to a strip: Pillow, `Image.open(gif).seek(i)`.
 
 ## How the drawing works
 
-Everything is in `tools\emotes.lua`.
+Everything is in `tools\memes.lua`.
 
-- `PAL` is the character palette plus emote colours (tears `b`, hearts `q`, gold `y` `Y`, glasses `g` `G`, cup `v` `V`, anger `r` `R`, open mouth `M`).
-- `BASE` is the 28 row head, one letter per pixel, rows of exactly 28 characters. Rows 0 to 7 hair, 8 to 10 fringe, 12 brows, 14 and 15 eyes, 16 and 17 nose, 19 and 20 mouth, 21 to 24 jaw with the mullet, 25 to 27 collar and tee.
-- Expression rows are the 20 cells between the outline columns, wrapped by `face()`. Named sets: `EYES_HAPPY`, `EYES_SAD`, `BROWS_SAD`, `BROWS_ANGRY`, `MOUTH_SMILE`, `MOUTH_GRIN`, `MOUTH_OPEN`, `MOUTH_LAUGH`, `MOUTH_FROWN`, `MOUTH_WOBBLE`, `MOUTH_TEETH`, `MOUTH_SMIRK`. `merge()` combines them.
-- Overlays (`HAND`, `CUP`, `STEAM`, `GLASSES`, `CROWN`, `ANGER`) are small grids drawn on top at `x, y`. `badge("GG", x, y)` draws white 5x7 letters with a 1 px outline.
-- `EMOTES` lists each emote: group, name, replaced rows, overlays. Add a line there for a new one.
-
-A wrong row length stops the script and prints the row and the count it found.
+- `PAL` maps one letter to one hex colour. Add a letter there before using it.
+- A drawing is a list of rows, one letter per pixel, `.` transparent. Rows shorter than 28 are padded on the right, so only the left edge has to be exact. A row wider than the canvas stops the script and prints it.
+- An emote is a list of frames, a frame is a list of parts `{ grid, x, y }` drawn in order. `static(group, name, parts)` makes a one frame emote. Animated emotes set `anim = true` and `duration` in seconds per frame.
+- Helpers: `badge3("TEXT")` white 3x5 letters with a 1 px outline, `badge5("GG")` the 5x7 font (only 6, 7 and G defined), `mirror(rows)`, `blank(w, h)`, `setCell`, `getCell`, `outline(rows)` adds an outline around anything painted. The stonks arrow is drawn by code with those.
+- Drawings: `DOGE`, `SKULL`, `KOMODO`, `FKEY`, `FIST`, `STONKS`, `GLASSES`, `CLOWN`, `TANK`, `CAT_HEAD`, `PAW`, `TABLE`, `RAT`, `HAND_UP`. Reuse them in new frames, for example the deal animation is `DOGE` plus `GLASSES` at a falling `y`.
+- `EMOTES` lists every emote. Add a line there, or a `do ... end` block for an animated one.

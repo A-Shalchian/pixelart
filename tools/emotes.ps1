@@ -3,7 +3,7 @@ $root = Split-Path $PSScriptRoot -Parent
 $ase = "C:\Users\ryand\Downloads\Software\Aseprite.v1.3.17\Aseprite.v1.3.17\Aseprite.v1.3.17\Aseprite.exe"
 $sources = "$root\sources\emotes"
 $out = "$root\assets\emotes"
-New-Item -ItemType Directory -Force $sources, $out, "$out\follower", "$out\sub", "$root\work\check" | Out-Null
+New-Item -ItemType Directory -Force $sources, $out, "$out\face", "$root\work\check" | Out-Null
 
 function Ase([string[]]$a) {
     $log = "$root\work\emotes.log"
@@ -13,44 +13,40 @@ function Ase([string[]]$a) {
     return $p.ExitCode
 }
 
-"== render emotes"
-Remove-Item "$sources\*.aseprite" -Force -ErrorAction SilentlyContinue
+"== render face emotes"
+Remove-Item "$sources\face-*.aseprite" -Force -ErrorAction SilentlyContinue
 $code = Ase @("-b", "--script-param", "`"out=$sources`"", "--script", "`"$PSScriptRoot\emotes.lua`"")
 "script exit=$code"
-$files = Get-ChildItem "$sources\*.aseprite"
+$files = @(Get-ChildItem "$sources\face-*.aseprite")
 if ($files.Count -eq 0) { "no emotes produced, stopping"; exit 1 }
 
 "== export 28, 56, 112"
-Remove-Item "$out\follower\*.png", "$out\sub\*.png" -Force -ErrorAction SilentlyContinue
+Remove-Item "$out\face\*.png" -Force -ErrorAction SilentlyContinue
 foreach ($f in $files) {
-    $group, $name = $f.BaseName -split "-", 2
+    $name = $f.BaseName.Substring(5)
     foreach ($s in @(1, 2, 4)) {
         $px = 28 * $s
-        Ase @("-b", "`"$($f.FullName)`"", "--scale", "$s", "--save-as", "`"$out\$group\$name-$px.png`"") | Out-Null
+        Ase @("-b", "`"$($f.FullName)`"", "--scale", "$s", "--save-as", "`"$out\face\$name-$px.png`"") | Out-Null
     }
 }
 
-# preview sheet: every emote at 4x on the light panel colour, follower row then sub row
+# preview sheet: every face emote at 4x on the light panel colour
 $py = @"
 from PIL import Image
 import glob, os
 out = r'$out'
-groups = ['follower', 'sub']
 cell, gap = 112, 16
-rows = []
-for g in groups:
-    files = sorted(glob.glob(os.path.join(out, g, '*-112.png')))
-    rows.append([Image.open(f).convert('RGBA') for f in files])
-cols = max(len(r) for r in rows)
-w = gap + cols * (cell + gap)
-h = gap + len(rows) * (cell + gap)
-sheet = Image.new('RGBA', (w, h), (232, 228, 220, 255))
+files = sorted(glob.glob(os.path.join(out, 'face', '*-112.png')))
+ims = [Image.open(f).convert('RGBA') for f in files]
+per = 6
+rows = [ims[i:i + per] for i in range(0, len(ims), per)]
+sheet = Image.new('RGBA', (gap + per * (cell + gap), gap + len(rows) * (cell + gap)), (232, 228, 220, 255))
 for ri, r in enumerate(rows):
     for ci, im in enumerate(r):
         sheet.alpha_composite(im, (gap + ci * (cell + gap), gap + ri * (cell + gap)))
-sheet.save(os.path.join(out, 'preview.png'))
-print('preview', sheet.size, [len(r) for r in rows])
+sheet.save(os.path.join(out, 'face-preview.png'))
+print('preview', sheet.size, len(ims))
 "@
 python -c $py
 
-Get-ChildItem "$out\follower", "$out\sub" -Filter "*-28.png" | Select-Object -ExpandProperty Name
+Get-ChildItem "$out\face" -Filter "*-28.png" | Select-Object -ExpandProperty Name

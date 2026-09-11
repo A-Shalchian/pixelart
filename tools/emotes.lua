@@ -234,6 +234,6 @@ for _, e in ipairs(EMOTES) do
   local cel = sprite.layers[1]:cel(1)
   if cel then sprite:deleteCel(cel) end
   sprite:newCel(sprite.layers[1], 1, img, Point(0, 0))
-  sprite:saveAs(OUT .. e.group .. "-" .. e.name .. ".aseprite")
+  sprite:saveAs(OUT .. "face-" .. e.name .. ".aseprite")
 end
 print("done: " .. #EMOTES .. " emotes at " .. SIZE .. "x" .. SIZE)
