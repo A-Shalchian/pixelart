@@ -11,7 +11,6 @@ Pixel version of Arash, drawn from the portfolio photos: dark wavy hair worn dow
 - `assets\character\idle-4dir-sheet.png` 80x128, the four sheets stacked, rows front, back, left, right. `idle-4dir-sheet@6x.png` same at 6x.
 - `assets\character\idle-4dir.gif` 6x preview on a light background cycling the four directions, 8 fps, gallery only.
 - `assets\character\walk-front-sheet.png`, `walk-back-sheet.png`, `walk-left-sheet.png`, `walk-right-sheet.png` 80x32 walk sheets, four 20x32 frames each: contact, pass, contact (other leg), pass. `walk-4dir-sheet.png` 80x128 stacked the same way, `walk-4dir-sheet@6x.png`, `walk-4dir.gif` preview.
-- Big set, 32x48 frames, same layout and names with `-big`: `assets\character\idle-big-4dir-sheet.png` (128x192), `walk-big-4dir-sheet.png`, per direction sheets `idle-big-front-sheet.png` and so on, 6x previews, GIFs. Drawn from the bust, arms have a clear column between them and the torso. Candidate to replace the 20x32 set in the portfolio world once approved.
 - `sources\arash-character-bust.aseprite`, `sources\arash-character-bust-light.aseprite`, `sources\arash-character-idle.aseprite` (16 frames, tags front, back, left, right), `sources\arash-character-walk.aseprite` (same layout, walk frames).
 
 ## Re-render
@@ -24,8 +23,6 @@ powershell -ExecutionPolicy Bypass -File .\tools\character.ps1
 Runs `tools\character.lua` in Aseprite, exports the 16 idle frames to `work\character-frames\`, then Pillow assembles the sheets and the GIF. Takes a few seconds. Look at `assets\character\bust@8x.png` and `idle-4dir-sheet@6x.png` after each change.
 
 ## How the drawing works
-
-Big sprite (`BIG_FRONT`, `BIG_BACK`, `BIG_RIGHT`, 32 cells per row, 48 rows, row 48 empty): rows 1 to 9 hair top, 10 fringe with skin gaps, 11 strand tips, 12 brows (`H3` each), 13 to 14 eyes (`e3`, then `e1 w1 S1`), 15 cheeks with ear shade, 16 nose (`S2`) and cheek light (`l1`), 18 to 19 mouth, 20 chin light, 21 jaw underside, 22 neck between the mullet tips (no gap), 23 to 25 collar, shoulders and chain, 26 to 38 torso columns 10 to 23 and arms columns 5 to 8 and 25 to 28 with column 9 and 24 empty, 39 to 44 legs, 45 to 46 shoes. `BIG_FRONT_BLINK` and `BIG_RIGHT_BLINK` replace rows 13 and 14. `BIG_TORSO_LAST` is 36. Walk overrides `BIG_WALK_FRONT_A/C` (rows 30 to 47) and `BIG_WALK_RIGHT_A/C` (rows 30 to 47). `exportAnim`, `idleSets` and `walkSets` at the bottom build both sizes from the same code.
 
 
 Everything is in `tools\character.lua`:
@@ -43,9 +40,9 @@ Where things are in `BUST` (row numbers count from 1):
 - rows 23 to 39 mullet: sides five wide at the cheeks, flaring to seven at the jaw, tapering behind the neck onto the shoulders
 - rows 35 to 37 neck, rows 38 to 41 collar and shoulders, rows 42 to 48 chain and pendant
 
-In the body sprites: rows 1 to 4 hair top, 5 hair, 6 fringe tips over the forehead, 7 brows (front: two pixels wide, `H`; side: one pixel), 8 eyes (front: `e` plus a `w` highlight each), 9 nose, 10 mouth, 10 to 12 mullet tips beside the neck, 13 to 22 torso and arms, 23 to 25 hands and belt line, 26 to 29 legs, 30 to 32 shoes.
-- `BACK`: rows 8 to 10 mid tone layers at the sides, row 9 and 10 tufts flick out at ear level, row 11 the center tail narrows and row 12 shows neck skin either side of it, row 13 the tail ends on the collar.
-- `RIGHT`: row 6 forehead under the fringe, 7 brow, 8 ear (`S`) and eye, 9 cheek light and nose tip at column 16, 10 lips at column 15, 11 chin front pulled back one pixel, 12 jaw with the shaded chin underside and the two pixel outline curve, 13 neck. The mullet tail is columns 4 to 6 on rows 10 to 13, behind the neck.
+In the body sprites (front): rows 1 to 2 dome with the `i` streak on the left, 3 to 5 hair and bang (`H` band on the left edge), 6 strand tips over the forehead with skin between, 7 eye tops (`e2` each, read as brows), 8 eyes (`e1 w1`, highlight inward), 9 nose and cheek light, 10 mouth, 11 chin, 12 neck between the mullet with outline joining them, 13 to 15 mullet tips lying on the collar and sleeves. Hair is 3 wide beside the eyes and 4 wide at the cheeks and jaw, head 16 wide at the top and 18 at the jaw. Rows 15 to 18 sleeves, 19 to 24 arms (columns 3 to 5 and 16 to 18, columns 6 and 15 empty so the arms stand clear of the torso), torso columns 7 to 14, 25 hands and hips, 26 to 29 legs, 30 to 32 shoes.
+- `BACK`: rows 8 to 11 the mass widens to 18 with `H` edges, row 12 two skin pixels of neck either side of the tail, rows 13 to 15 mullet over the shoulders and the tail on the collar.
+- `RIGHT`: rows 1 to 5 dome and bang reaching column 16, 6 forehead, 7 strand, 8 ear (`S`) and eye, 9 cheek light and nose tip at column 17, 10 mouth, 11 chin pulled back, 12 jaw, 13 neck with the mullet behind it, 14 to 15 tail over the shoulder.
 
 ## Sizes for use
 
