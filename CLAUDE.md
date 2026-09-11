@@ -11,6 +11,9 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 - Intro for a video: the user edits the settings block in `prompts\arash-intro.md` (DESIGN, THEME, ORIENT, TITLE, NOTES) and says "make my intro". Run `tools\build.ps1` with those values, look at the check frames, report the MP4 path.
 - Stream screens: `prompts\stream-screens.md`. Web pages, no render step. Changes go in `web\`.
 - Character: `prompts\character.md`. Pixel rows in `tools\character.lua`, render with `tools\character.ps1`, results in `assets\character\` and the Character tab of `index.html`. Fix likeness by editing rows, then re-render and look at the 8x PNG.
+- Stinger: `prompts\stinger.md`. `tools\stinger.ps1 -Theme night|day` renders `tools\stinger.lua`, writes WebM and MOV with alpha plus a demo MP4 to `assets\stinger\`. Check frames in `work\check\`.
+- Alerts: `prompts\alerts.md`. Browser page `web\alerts\alert.html`, runner `web\js\alert.js`. Demo with `?demo=1&bg=2a3a2a`.
+- Emotes: `prompts\emotes.md`. Rows in `tools\emotes.lua`, render with `tools\emotes.ps1`, PNGs in `assets\emotes\follower\` and `assets\emotes\sub\`, look at `assets\emotes\preview.png`.
 - Portfolio ideas: `prompts\portfolio-pixel-art.md` is a proposal for the user's site (repo `Desktop\portfolio`, shalchian.dev). Do not touch that repo unless asked.
 - After any change: run `tools\manifest.ps1` (build.ps1 does it), commit, push to `origin main`. The user allowed pushing. Pages rebuilds in about a minute.
 
@@ -39,13 +42,15 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 ```
 assets/intros/     base intro MP4s, arash-<design>-<theme>-<orient>.mp4
 assets/character/  bust and idle sprites
+assets/stinger/    stinger webm (OBS), mov (Premiere), demo mp4
+assets/emotes/     twitch emotes, follower/ and sub/, three sizes each, preview.png
 sources/           .aseprite files
 videos/            per video renders with titles
 prompts/           one prompt file per asset family
 tools/             intro.lua, character.lua, build.ps1, character.ps1, manifest.ps1, legacy/
 web/               stream screens and gallery scripts, manifest.js
 docs/              README preview GIFs
-index.html         gallery, tabs Intros / Stream screens / Character
+index.html         gallery, tabs Intros / Stream screens / Character / Stream pack
 ```
 
 ## Session notes

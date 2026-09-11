@@ -134,6 +134,7 @@
     <button data-tab="intros" class="active">INTROS</button>
     <button data-tab="screens">STREAM SCREENS</button>
     <button data-tab="character">CHARACTER</button>
+    <button data-tab="stream">STREAM PACK</button>
   </nav>
 </header>
 <main>
@@ -238,6 +239,37 @@
         <h3>PALETTE</h3>
         <div class="swatches" id="swatches"></div>
         <div class="small cap">Keys are the letters used in the pixel rows of <code>tools/character.lua</code>.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="tab" id="tab-stream">
+    <h2>STREAM PACK</h2>
+    <p class="small">Stinger transition, alert popup and Twitch emotes. Notes in <a href="prompts/stinger.md">prompts/stinger.md</a>, <a href="prompts/alerts.md">prompts/alerts.md</a> and <a href="prompts/emotes.md">prompts/emotes.md</a>.</p>
+    <div class="character">
+      <div class="card">
+        <video src="assets/stinger/arash-stinger-night-demo.mp4" muted loop playsinline controls preload="metadata"></video>
+        <div class="meta">
+          <div class="name">arash-stinger-night</div>
+          <div class="tags"><span class="tag">stinger</span><span class="tag theme-night">night</span><span class="tag">1920x1080</span><span class="tag">1.2 s</span></div>
+          <div class="small">Demo over two intro clips. Files with alpha: <a href="assets/stinger/arash-stinger-night.webm" download>webm</a> for OBS, <a href="assets/stinger/arash-stinger-night.mov" download>mov</a> for Premiere. OBS transition point 467 ms.</div>
+        </div>
+      </div>
+      <div class="box">
+        <h3>ALERTS</h3>
+        <div class="small">Browser source, transparent, 1920 x 1080. Follow, sub, gift, raid, bits.</div>
+        <a class="btn" href="web/alerts/alert.html?demo=1&amp;bg=2a3a2a" target="_blank">Demo loop</a>
+        <a class="btn" href="web/alerts/alert.html?type=sub&amp;name=Mossy&amp;text=TIER%201&amp;bg=2a3a2a" target="_blank">One sub</a>
+        <a class="btn" href="web/alerts/alert.html?type=raid&amp;name=Kaito&amp;text=84%20VIEWERS&amp;bg=2a3a2a" target="_blank">One raid</a>
+        <div class="small cap">Params: <code>type=follow|sub|gift|raid|bits</code>, <code>name=</code>, <code>text=</code>, <code>demo=1</code>, <code>hold=4</code>, <code>sound=0</code>, <code>bg=hex</code> (preview only, leave it out in OBS).</div>
+      </div>
+      <div class="box light" style="grid-column: 1 / -1">
+        <h3>TWITCH EMOTES 28x28</h3>
+        <img class="pixel" src="assets/emotes/preview.png" width="784" height="272" alt="Emote preview sheet" style="max-width:100%;height:auto">
+        <div class="small cap">
+          Top row follower emotes: f, gg, hi, lul, pog. Bottom row sub emotes: cool, cry, king, love, rage, sip.
+          Each one is exported at 28, 56 and 112 px in <code>assets/emotes/follower/</code> and <code>assets/emotes/sub/</code>. Upload all three sizes so Twitch does not resample them.
+        </div>
       </div>
     </div>
   </section>
