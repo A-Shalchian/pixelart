@@ -104,9 +104,9 @@ local FRONT = {
   ".5 o1 H2 i2 h4 o1 .5",
   ".4 o1 H2 i1 h7 o1 .4",
   ".4 o1 h10 o1 .4",
-  ".4 o1 h2 s1 h2 s1 h2 s1 h1 o1 .4",
-  ".4 o1 h1 s1 h2 s2 h2 s1 h1 o1 .4",
-  ".4 o1 h1 s1 e1 s4 e1 s1 h1 o1 .4",
+  ".4 o1 h2 s1 h1 s3 h1 s1 h1 o1 .4",
+  ".4 o1 h1 s1 H2 s2 H2 s1 h1 o1 .4",
+  ".4 o1 h1 s1 e1 w1 s2 e1 w1 s1 h1 o1 .4",
   ".4 o1 h1 s3 S2 s3 h1 o1 .4",
   ".3 o1 h2 s3 m2 s3 h2 o1 .3",
   ".3 o1 h2 o1 s6 o1 h2 o1 .3",
@@ -132,7 +132,7 @@ local FRONT = {
   ".4 o1 K4 o2 K4 o1 .4",
   ".4 o12 .4",
 }
-local FRONT_BLINK = { [8] = ".4 o1 h1 s1 S1 s4 S1 s1 h1 o1 .4" }
+local FRONT_BLINK = { [8] = ".4 o1 h1 s1 S2 s2 S2 s1 h1 o1 .4" }
 
 -- back: hair fullest in the middle, layered outward, tufts flick out at ear level, tail ends at the collar
 local BACK = {
@@ -209,11 +209,17 @@ local RIGHT = {
 local RIGHT_BLINK = { [8] = ".4 o1 h4 S1 s2 S1 s2 o1 .4" }
 
 -- walk cycle overrides, contact poses only, the pass poses reuse the idle rows raised one pixel.
--- front and back: one shoe lifts two rows, the opposite arm shortens two rows so it reads as a swing
+-- front and back: the forward arm bends up with the hand out, the back arm hangs a pixel longer,
+-- the back foot lifts two rows
 local WALK_FRONT_A = {
-  [23] = ".3 o1 s1 o1 j8 o3 .3",
+  [19] = ".3 o1 s1 o1 t8 o1 s2 o1 .2",
+  [20] = ".3 o1 s1 o1 t8 o1 s2 o1 .2",
+  [21] = ".3 o1 s1 o1 t8 o3 .3",
+  [22] = ".3 o1 s1 o1 T8 o1 .5",
+  [23] = ".3 o1 s1 o1 j8 o1 .5",
   [24] = ".3 o1 s1 o1 j8 o1 .5",
-  [25] = ".3 o3 j8 o1 .5",
+  [25] = ".3 o1 s1 o1 j8 o1 .5",
+  [26] = ".3 o3 j3 o2 j3 o1 .5",
   [28] = ".5 o1 j2 J1 o2 k4 o1 .4",
   [29] = ".5 o1 j2 J1 o2 K4 o1 .4",
   [30] = ".4 o1 k4 o7 .4",
@@ -221,17 +227,28 @@ local WALK_FRONT_A = {
   [32] = ".4 o6 .10",
 }
 local WALK_FRONT_C = {
-  [23] = ".3 o3 j8 o1 s1 o1 .3",
+  [19] = ".2 o1 s2 o1 t8 o1 s1 o1 .3",
+  [20] = ".2 o1 s2 o1 t8 o1 s1 o1 .3",
+  [21] = ".3 o3 t8 o1 s1 o1 .3",
+  [22] = ".5 o1 T8 o1 s1 o1 .3",
+  [23] = ".5 o1 j8 o1 s1 o1 .3",
   [24] = ".5 o1 j8 o1 s1 o1 .3",
-  [25] = ".5 o1 j8 o3 .3",
+  [25] = ".5 o1 j8 o1 s1 o1 .3",
+  [26] = ".5 o1 j3 o2 j3 o3 .3",
   [28] = ".4 o1 k4 o2 j2 J1 o1 .5",
   [29] = ".4 o1 K4 o2 j2 J1 o1 .5",
   [30] = ".4 o7 k4 o1 .4",
   [31] = ".10 o1 K4 o1 .4",
   [32] = ".10 o6 .4",
 }
--- side: legs scissor from the hips, front foot lands ahead of the body, back foot behind
+-- side: the near arm swings two pixels forward or back from the elbow, legs scissor from the hips
 local WALK_RIGHT_A = {
+  [19] = ".5 o1 t3 o1 s2 o1 .7",
+  [20] = ".5 o1 t3 o1 s2 o1 .7",
+  [21] = ".5 o1 t4 o1 s2 o1 .6",
+  [22] = ".5 o1 T4 o1 s2 o1 .6",
+  [23] = ".5 o1 j4 o1 s2 o1 .6",
+  [24] = ".5 o1 j5 o3 .6",
   [26] = ".6 o1 j5 o1 .7",
   [27] = ".5 o1 j2 o1 j3 o1 .7",
   [28] = ".5 o1 j2 o1 .1 o1 j2 J1 o1 .5",
@@ -241,6 +258,12 @@ local WALK_RIGHT_A = {
   [32] = ".3 o6 .2 o6 .3",
 }
 local WALK_RIGHT_C = {
+  [19] = ".5 o1 t1 o1 s2 o1 t2 o1 .6",
+  [20] = ".5 o1 t1 o1 s2 o1 t2 o1 .6",
+  [21] = ".4 o1 s2 o1 t5 o1 .6",
+  [22] = ".4 o1 s2 o1 T5 o1 .6",
+  [23] = ".4 o1 s2 o1 j5 o1 .6",
+  [24] = ".4 o4 j5 o1 .6",
   [26] = ".6 o1 j5 o1 .7",
   [27] = ".7 o1 j3 o1 j2 o1 .5",
   [28] = ".5 o1 J1 j2 o1 .1 o1 j2 o1 .5",

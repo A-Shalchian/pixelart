@@ -29,7 +29,7 @@ Everything is in `tools\character.lua`:
 - `PAL` maps one letter to one hex color. Change a value to recolor everything using that letter. Add a letter there before using it in a row. `PANEL_FILL` and `PANEL_EDGE` are the light panel colors.
 - `BUST` is 48 rows of run-length text. `s6` means six skin pixels, `.10` means ten transparent pixels. Each row must add up to 48 or the script stops and prints the row number and the count it found.
 - `FRONT`, `BACK` and `RIGHT` are the 20x32 idle sprites. `LEFT` is `RIGHT` mirrored by the script. `FRONT_BLINK` and `RIGHT_BLINK` replace row 8 on the blink frame. Frames 2 and 3 draw rows 1 to 22 one pixel higher and repeat the hem row so the shoulders rise without a gap.
-- Walk: `WALK_FRONT_A` and `WALK_FRONT_C` override rows 23 to 32 of `FRONT` and `BACK` (one shoe lifted two rows, opposite arm two rows shorter). `WALK_RIGHT_A` and `WALK_RIGHT_C` override rows 26 to 32 of `RIGHT` (legs scissor, feet spread to columns 4 to 17). Left is the mirror. Pass frames are the raised idle pose.
+- Walk: `WALK_FRONT_A` and `WALK_FRONT_C` override rows 19 to 32 of `FRONT` and `BACK`: the forward arm bends up with the hand out, the back arm hangs one pixel longer, the back shoe lifts two rows. `WALK_RIGHT_A` and `WALK_RIGHT_C` override rows 19 to 32 of `RIGHT`: the near arm swings two pixels forward or back, legs scissor, feet spread to columns 4 to 17. Left is the mirror. Pass frames are the raised idle pose.
 
 Letters: `o` outline, `h` `H` `i` hair dark, mid, highlight, `s` `S` `l` skin base, shade, light, `e` eye, `w` eye highlight, `m` mouth, `t` `T` `u` tee base, shade, light, `c` chain, `p` pendant, `j` `J` pants and shade, `k` `K` shoe and shade.
 
@@ -39,7 +39,7 @@ Where things are in `BUST` (row numbers count from 1):
 - rows 23 to 39 mullet: sides five wide at the cheeks, flaring to seven at the jaw, tapering behind the neck onto the shoulders
 - rows 35 to 37 neck, rows 38 to 41 collar and shoulders, rows 42 to 48 chain and pendant
 
-In the body sprites: rows 1 to 4 hair top, 5 fringe, 6 brows (front: two pixels wide, one row; side: one pixel), 8 eyes, 9 nose, 10 mouth, 10 to 12 mullet tips beside the neck, 13 to 22 torso and arms, 23 to 25 hands and belt line, 26 to 29 legs, 30 to 32 shoes.
+In the body sprites: rows 1 to 4 hair top, 5 hair, 6 fringe tips over the forehead, 7 brows (front: two pixels wide, `H`; side: one pixel), 8 eyes (front: `e` plus a `w` highlight each), 9 nose, 10 mouth, 10 to 12 mullet tips beside the neck, 13 to 22 torso and arms, 23 to 25 hands and belt line, 26 to 29 legs, 30 to 32 shoes.
 - `BACK`: rows 8 to 10 mid tone layers at the sides, row 9 and 10 tufts flick out at ear level, row 11 the center tail narrows and row 12 shows neck skin either side of it, row 13 the tail ends on the collar.
 - `RIGHT`: row 6 forehead under the fringe, 7 brow, 8 ear (`S`) and eye, 9 cheek light and nose tip at column 16, 10 lips at column 15, 11 chin front pulled back one pixel, 12 jaw with the shaded chin underside and the two pixel outline curve, 13 neck. The mullet tail is columns 4 to 6 on rows 10 to 13, behind the neck.
 
