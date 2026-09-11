@@ -10,7 +10,8 @@ Pixel version of Arash, drawn from the portfolio photos: dark wavy hair worn dow
 - `assets\character\idle-front-sheet.png`, `idle-back-sheet.png`, `idle-left-sheet.png`, `idle-right-sheet.png` 80x32 horizontal sheets, four 20x32 frames each: rest, breathe up, breathe up, blink (no blink on back).
 - `assets\character\idle-4dir-sheet.png` 80x128, the four sheets stacked, rows front, back, left, right. `idle-4dir-sheet@6x.png` same at 6x.
 - `assets\character\idle-4dir.gif` 6x preview on a light background cycling the four directions, 8 fps, gallery only.
-- `sources\arash-character-bust.aseprite`, `sources\arash-character-bust-light.aseprite`, `sources\arash-character-idle.aseprite` (16 frames, tags front, back, left, right).
+- `assets\character\walk-front-sheet.png`, `walk-back-sheet.png`, `walk-left-sheet.png`, `walk-right-sheet.png` 80x32 walk sheets, four 20x32 frames each: contact, pass, contact (other leg), pass. `walk-4dir-sheet.png` 80x128 stacked the same way, `walk-4dir-sheet@6x.png`, `walk-4dir.gif` preview.
+- `sources\arash-character-bust.aseprite`, `sources\arash-character-bust-light.aseprite`, `sources\arash-character-idle.aseprite` (16 frames, tags front, back, left, right), `sources\arash-character-walk.aseprite` (same layout, walk frames).
 
 ## Re-render
 
@@ -28,6 +29,7 @@ Everything is in `tools\character.lua`:
 - `PAL` maps one letter to one hex color. Change a value to recolor everything using that letter. Add a letter there before using it in a row. `PANEL_FILL` and `PANEL_EDGE` are the light panel colors.
 - `BUST` is 48 rows of run-length text. `s6` means six skin pixels, `.10` means ten transparent pixels. Each row must add up to 48 or the script stops and prints the row number and the count it found.
 - `FRONT`, `BACK` and `RIGHT` are the 20x32 idle sprites. `LEFT` is `RIGHT` mirrored by the script. `FRONT_BLINK` and `RIGHT_BLINK` replace row 8 on the blink frame. Frames 2 and 3 draw rows 1 to 22 one pixel higher and repeat the hem row so the shoulders rise without a gap.
+- Walk: `WALK_FRONT_A` and `WALK_FRONT_C` override rows 23 to 32 of `FRONT` and `BACK` (one shoe lifted two rows, opposite arm two rows shorter). `WALK_RIGHT_A` and `WALK_RIGHT_C` override rows 26 to 32 of `RIGHT` (legs scissor, feet spread to columns 4 to 17). Left is the mirror. Pass frames are the raised idle pose.
 
 Letters: `o` outline, `h` `H` `i` hair dark, mid, highlight, `s` `S` `l` skin base, shade, light, `e` eye, `w` eye highlight, `m` mouth, `t` `T` `u` tee base, shade, light, `c` chain, `p` pendant, `j` `J` pants and shade, `k` `K` shoe and shade.
 
@@ -45,4 +47,5 @@ In the body sprites: rows 1 to 4 hair top, 5 fringe, 6 brows (front: two pixels 
 
 - Avatar or profile picture: `bust-light@8x.png` (448x448).
 - Website hero or about section: `bust@8x.png` with `image-rendering: pixelated`, scale only by whole numbers.
-- Game: `idle-4dir-sheet.png`, frame 20x32, row per direction. CSS: `steps(4)` over 500 ms on one direction sheet, frame width 20.
+- Game: `idle-4dir-sheet.png` and `walk-4dir-sheet.png`, frame 20x32, row per direction. CSS: `steps(4)` over 500 ms on one direction sheet, frame width 20.
+- Portfolio `/world` (Phaser): both sheets copied to `portfolio\public\pixel\arash-idle.png` and `arash-walk.png`, loaded by `src\world\phaser\arashChar.ts`. Idle plays frames 0 1 2 2 1 0 0 3 at 4 fps, walk 0 to 3 at 10 fps. Key X in the game switches to the old 16x21 sprite. After a re-render, copy the two sheets again.

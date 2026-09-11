@@ -208,6 +208,48 @@ local RIGHT = {
 }
 local RIGHT_BLINK = { [8] = ".4 o1 h4 S1 s2 S1 s2 o1 .4" }
 
+-- walk cycle overrides, contact poses only, the pass poses reuse the idle rows raised one pixel.
+-- front and back: one shoe lifts two rows, the opposite arm shortens two rows so it reads as a swing
+local WALK_FRONT_A = {
+  [23] = ".3 o1 s1 o1 j8 o3 .3",
+  [24] = ".3 o1 s1 o1 j8 o1 .5",
+  [25] = ".3 o3 j8 o1 .5",
+  [28] = ".5 o1 j2 J1 o2 k4 o1 .4",
+  [29] = ".5 o1 j2 J1 o2 K4 o1 .4",
+  [30] = ".4 o1 k4 o7 .4",
+  [31] = ".4 o1 K4 o1 .10",
+  [32] = ".4 o6 .10",
+}
+local WALK_FRONT_C = {
+  [23] = ".3 o3 j8 o1 s1 o1 .3",
+  [24] = ".5 o1 j8 o1 s1 o1 .3",
+  [25] = ".5 o1 j8 o3 .3",
+  [28] = ".4 o1 k4 o2 j2 J1 o1 .5",
+  [29] = ".4 o1 K4 o2 j2 J1 o1 .5",
+  [30] = ".4 o7 k4 o1 .4",
+  [31] = ".10 o1 K4 o1 .4",
+  [32] = ".10 o6 .4",
+}
+-- side: legs scissor from the hips, front foot lands ahead of the body, back foot behind
+local WALK_RIGHT_A = {
+  [26] = ".6 o1 j5 o1 .7",
+  [27] = ".5 o1 j2 o1 j3 o1 .7",
+  [28] = ".5 o1 j2 o1 .1 o1 j2 J1 o1 .5",
+  [29] = ".4 o1 j2 o1 .2 o1 j2 J1 o1 .5",
+  [30] = ".3 o1 k4 o1 .2 o1 k4 o1 .3",
+  [31] = ".3 o1 K4 o1 .2 o1 K4 o1 .3",
+  [32] = ".3 o6 .2 o6 .3",
+}
+local WALK_RIGHT_C = {
+  [26] = ".6 o1 j5 o1 .7",
+  [27] = ".7 o1 j3 o1 j2 o1 .5",
+  [28] = ".5 o1 J1 j2 o1 .1 o1 j2 o1 .5",
+  [29] = ".5 o1 J1 j2 o1 .2 o1 j2 o1 .4",
+  [30] = ".3 o1 k4 o1 .2 o1 k4 o1 .3",
+  [31] = ".3 o1 K4 o1 .2 o1 K4 o1 .3",
+  [32] = ".3 o6 .2 o6 .3",
+}
+
 -- helpers ---------------------------------------------------------------------
 local function expand(row, width, label)
   local out = {}
@@ -332,4 +374,38 @@ do
   sprite:saveAs(OUT .. "arash-character-idle.aseprite")
 end
 
-print("done: bust " .. BUST_W .. "x" .. BUST_H .. ", idle " .. IDLE_W .. "x" .. IDLE_H .. " x16 (front, back, left, right)")
+-- walk animation, 16 frames: front, back, left, right; contact, pass, contact, pass ---
+do
+  local function drawRaised(img, grid)
+    drawGrid(img, grid, 0, 0, TORSO_LAST + 2, #grid)
+    drawGrid(img, grid, 0, -1, 1, TORSO_LAST + 1)
+    drawGrid(img, grid, 0, 0, TORSO_LAST + 1, TORSO_LAST + 1)
+  end
+  local dirs = {
+    { name = "front", pass = expandAll(FRONT, IDLE_W, "front"),
+      a = expandAll(FRONT, IDLE_W, "front walk a", WALK_FRONT_A), c = expandAll(FRONT, IDLE_W, "front walk c", WALK_FRONT_C) },
+    { name = "back", pass = expandAll(BACK, IDLE_W, "back"),
+      a = expandAll(BACK, IDLE_W, "back walk a", WALK_FRONT_A), c = expandAll(BACK, IDLE_W, "back walk c", WALK_FRONT_C) },
+    { name = "left", pass = mirror(expandAll(RIGHT, IDLE_W, "right")),
+      a = mirror(expandAll(RIGHT, IDLE_W, "right walk a", WALK_RIGHT_A)), c = mirror(expandAll(RIGHT, IDLE_W, "right walk c", WALK_RIGHT_C)) },
+    { name = "right", pass = expandAll(RIGHT, IDLE_W, "right"),
+      a = expandAll(RIGHT, IDLE_W, "right walk a", WALK_RIGHT_A), c = expandAll(RIGHT, IDLE_W, "right walk c", WALK_RIGHT_C) },
+  }
+  local sprite = Sprite(IDLE_W, IDLE_H, ColorMode.RGB)
+  sprite.layers[1].name = "walk"
+  for _ = 2, 16 do sprite:newEmptyFrame() end
+  for f = 1, 16 do sprite.frames[f].duration = 1 / 8 end
+  local frame = 0
+  for _, d in ipairs(dirs) do
+    for _, pose in ipairs({ d.a, d.pass, d.c, d.pass }) do
+      frame = frame + 1
+      local img = Image(IDLE_W, IDLE_H, ColorMode.RGB)
+      if pose == d.pass then drawRaised(img, pose) else drawGrid(img, pose, 0, 0) end
+      setCel(sprite, sprite.layers[1], frame, img)
+    end
+    local tag = sprite:newTag(frame - 3, frame); tag.name = d.name
+  end
+  sprite:saveAs(OUT .. "arash-character-walk.aseprite")
+end
+
+print("done: bust " .. BUST_W .. "x" .. BUST_H .. ", idle " .. IDLE_W .. "x" .. IDLE_H .. " x16 idle and x16 walk (front, back, left, right)")
