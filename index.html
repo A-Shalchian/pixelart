@@ -291,12 +291,20 @@
           Each one is exported at 28, 56 and 112 px in <code>assets/emotes/follower/</code> and <code>assets/emotes/sub/</code>, PNG for static, GIF for animated. Upload all three sizes so Twitch does not resample them.
         </div>
         <h3>ANIMATED</h3>
-        <div class="row" style="gap:24px;flex-wrap:wrap">
-          <img class="pixel" src="assets/emotes/sub/67-anim-112.gif" width="224" height="224" alt="6 7 hands" style="width:224px;height:224px">
-          <img class="pixel" src="assets/emotes/sub/deal-anim-112.gif" width="224" height="224" alt="Deal with it doge" style="width:224px;height:224px">
-          <img class="pixel" src="assets/emotes/sub/vibe-anim-112.gif" width="224" height="224" alt="Bongo cat" style="width:224px;height:224px">
-        </div>
-        <div class="small cap">67, deal, vibe. Shown at 8x. The older face set is kept in <code>assets/emotes/face/</code>, preview <a href="assets/emotes/face-preview.png">face-preview.png</a>.</div>
+        <div class="row" id="anims" style="gap:18px;flex-wrap:wrap;align-items:flex-start"></div>
+        <div class="small cap">Shown at 6x. GIF, 112 px, all under 10 KB, Twitch cap is 1 MB and 60 frames. The older face set is kept in <code>assets/emotes/face/</code>, preview <a href="assets/emotes/face-preview.png">face-preview.png</a>.</div>
+        <script>
+          (function () {
+            const names = ["67", "aura", "banana", "cappuccina", "clap", "cooked", "croc", "deal", "huh", "icant", "modcheck", "potato", "pray", "ratjam", "sadge", "sahur", "scuba", "shark", "sleep", "spin", "sweat", "vibe"];
+            const box = document.getElementById("anims");
+            for (const n of names) {
+              const d = document.createElement("div");
+              d.style.textAlign = "center";
+              d.innerHTML = '<img class="pixel" src="assets/emotes/sub/' + n + '-anim-112.gif" alt="' + n + '" style="width:168px;height:168px;display:block"><div class="small" style="margin-top:4px">' + n + "</div>";
+              box.appendChild(d);
+            }
+          })();
+        </script>
       </div>
     </div>
   </section>

@@ -61,6 +61,15 @@ local FONT3 = {
   N = { "##.", "#.#", "#.#", "#.#", "#.#" }, O = { ".#.", "#.#", "#.#", "#.#", ".#." }, P = { "##.", "#.#", "##.", "#..", "#.." },
   S = { ".##", "#..", ".#.", "..#", "##." }, T = { "###", ".#.", ".#.", ".#.", ".#." }, U = { "#.#", "#.#", "#.#", "#.#", ".#." },
   W = { "#.#", "#.#", "###", "###", "#.#" }, [" "] = { "..", "..", "..", "..", ".." },
+  B = { "##.", "#.#", "##.", "#.#", "##." }, F = { "###", "#..", "##.", "#..", "#.." }, G = { ".##", "#..", "#.#", "#.#", ".##" },
+  J = { "..#", "..#", "..#", "#.#", ".#." }, Q = { ".#.", "#.#", "#.#", "##.", ".##" }, R = { "##.", "#.#", "##.", "#.#", "#.#" },
+  V = { "#.#", "#.#", "#.#", "#.#", ".#." }, X = { "#.#", "#.#", ".#.", "#.#", "#.#" }, Y = { "#.#", "#.#", ".#.", ".#.", ".#." },
+  Z = { "###", "..#", ".#.", "#..", "###" },
+  ["0"] = { "###", "#.#", "#.#", "#.#", "###" }, ["1"] = { ".#.", "##.", ".#.", ".#.", "###" }, ["2"] = { "##.", "..#", ".#.", "#..", "###" },
+  ["3"] = { "###", "..#", ".##", "..#", "###" }, ["4"] = { "#.#", "#.#", "###", "..#", "..#" }, ["5"] = { "###", "#..", "##.", "..#", "##." },
+  ["6"] = { ".##", "#..", "###", "#.#", "###" }, ["7"] = { "###", "..#", ".#.", ".#.", ".#." }, ["8"] = { "###", "#.#", "###", "#.#", "###" },
+  ["9"] = { "###", "#.#", "###", "..#", "##." }, ["+"] = { "...", ".#.", "###", ".#.", "..." }, ["?"] = { "##.", "..#", ".#.", "...", ".#." },
+  ["!"] = { "#", "#", "#", ".", "#" },
 }
 
 -- white letters with a one pixel outline, returns a grid
@@ -450,6 +459,356 @@ do
   for _ = 1, 8 do frames[#frames + 1] = { { DOGE, 0, 0 }, { GLASSES, 0, 6 }, { badge3("DEAL"), 6, 13 }, { badge3("WITH IT"), 0, 20 } } end
   frames[#frames] = { { DOGE, 0, 0 }, { GLASSES, 0, 6 } }
   EMOTES[#EMOTES + 1] = { group = "sub", name = "deal", anim = true, duration = 0.1, frames = frames }
+end
+
+-- second batch: cat expressions and more memes, all animated --------------------
+local function copyRows(g) local o = {}; for i, r in ipairs(g) do o[i] = r end; return o end
+local function anim(group, name, duration, frames)
+  EMOTES[#EMOTES + 1] = { group = group, name = name, anim = true, duration = duration, frames = frames }
+end
+
+-- cat eye overlays sit at (9, 6), three rows: plain, eye top, eye bottom
+local EYES_OPEN = { "VkkkVVVVVVkkkVV", "VkwkVVVVVVkwkVV", "VVVVVVVVVVVVVVV" }
+local EYES_WIDE = { "VkkkkVVVVVkkkkV", "VkwwkVVVVVkwwkV", "VkkkkVVVVVkkkkV" }
+local EYES_SCARED = { "VkkkkVVVVVkkkkV", "VkkwkVVVVVkkwkV", "VkkkkVVVVVkkkkV" }
+local EYES_SAD = { "VVVVVVVVVVVVVVV", "VkVVkVVVVVkVVkV", "VVkkVVVVVVVkkVV" }
+local EYES_LINE = { "VVVVVVVVVVVVVVV", "VkkkkVVVVVkkkkV", "VVVVVVVVVVVVVVV" }
+local EYES_LEFT = { "VVVVVVVVVVVVVVV", "kkkVVVVVVkkkVVV", "kwkVVVVVVkwkVVV" }
+local EYES_RIGHT = { "VVVVVVVVVVVVVVV", "VVVkkkVVVVVVkkk", "VVVkwkVVVVVVkwk" }
+local MOUTH_FLAT = { "kkk" }
+local MOUTH_FROWN = { "VVV", "kkk" }
+local MOUTH_O = { "VkkV", "kMMk", "VkkV" }
+local SHADES_S = {
+  "ooooooooooooooooo",
+  ".okkkkkoookkkkko.",
+  "..okkko...okkko..",
+  "...ooo.....ooo...",
+}
+local CAT_BACK = copyRows(CAT_HEAD)
+for r = 8, 11 do CAT_BACK[r] = CAT_HEAD[7] end
+local CAT_SIDE = {
+  "...oo.....oo....",
+  "...oVVo..oVVo...",
+  "...oVVVooVVVo...",
+  "..oVVVVVVVVVVo..",
+  ".oVVVVVVVVVVVVo.",
+  ".oVVVVVVVVVVVVVo",
+  ".oVVVVVVVVVkkVVo",
+  ".oVVVVVVVVVkkVVo",
+  ".oVVVVVVVVVVVVpo",
+  ".oVVVVVVVVVVVVVo",
+  ".oVVVVVVVVVVVVo.",
+  "..oVVVVVVVVVVo..",
+  "...oVVVVVVVVo...",
+  "....oooooooo....",
+}
+local CAT_BODY = {}
+for _ = 1, 7 do CAT_BODY[#CAT_BODY + 1] = "oVVVVVVVVVVo" end
+local LEGS_TOGETHER = { ".oVVVVo.", ".oVVVVo.", ".oooooo." }
+local LEGS_APART = { "oVVo....oVVo", "oVVo....oVVo", "oooo....oooo" }
+local PAW_NOSE = { "oooo", "osso", "osso", "oSSo", "oooo" }
+local MASK = {
+  "ooooooooooooooooo",
+  "obbbbbbbbbbbbbbbo",
+  "obwbbbbbbbbbbbbbo",
+  "obbbbbbbbbbbbbbbo",
+  "ooooooooooooooooo",
+}
+local TANK_S = { ".oo.", "oyyo", "oyyo", "oyyo", "oyyo", "oyyo", "oyyo", ".oo." }
+local TEAR = { "b", "b", "b" }
+local DROP = { ".b.", "bbb", ".b." }
+local SPARK_S = { ".y.", "yyy", ".y." }
+local NOTE = { "...o", "...o", "...o", ".ooo", ".ooo" }
+
+-- scuba cat: nose held, other paw waves, knees open and close
+do
+  local frames = {}
+  local seq = { { 0, 8, 0, LEGS_TOGETHER, 13 }, { 1, 7, 1, LEGS_APART, 11 }, { 2, 8, 0, LEGS_TOGETHER, 13 }, { 1, 7, 1, LEGS_APART, 11 } }
+  for _, s in ipairs(seq) do
+    frames[#frames + 1] = {
+      { TANK_S, 23, 12 }, { CAT_BODY, 10, 15 + s[3] }, { s[4], s[5], 22 },
+      { CAT_HEAD, 0, s[3] }, { MASK, 8, 4 + s[3] }, { PAW_NOSE, 14, 8 + s[3] }, { HAND_UP, s[1], s[2] },
+    }
+  end
+  anim("sub", "scuba", 0.12, frames)
+end
+
+-- huh: wide eyes, head tilts, HUH? blinks
+do
+  local frames = {}
+  for i, dx in ipairs({ 0, 1, 1, 0, -1, -1 }) do
+    local f = { { CAT_HEAD, dx, 0 }, { EYES_WIDE, 9 + dx, 6 }, { MOUTH_O, 14 + dx, 10 } }
+    if i % 3 ~= 0 then f[#f + 1] = { badge3("HUH?"), 5, 17 } end
+    frames[#frames + 1] = f
+  end
+  anim("sub", "huh", 0.14, frames)
+end
+
+-- spin: front, right, back, left
+anim("sub", "spin", 0.12, {
+  { { CAT_HEAD, 0, 0 }, { EYES_OPEN, 9, 6 } },
+  { { CAT_SIDE, 8, 0 } },
+  { { CAT_BACK, 0, 0 } },
+  { { mirror(CAT_SIDE), 4, 0 } },
+})
+
+-- rat jam: headbang with a note
+anim("sub", "ratjam", 0.1, {
+  { { RAT, 0, 0 }, { NOTE, 23, 1 } },
+  { { RAT, 0, 2 }, { NOTE, 24, 3 } },
+  { { RAT, 0, 0 }, { NOTE, 23, 5 } },
+  { { RAT, 0, 2 }, { NOTE, 24, 3 } },
+})
+
+-- icant: skull shakes, tears run
+do
+  local frames = {}
+  for i, dx in ipairs({ 0, 1, 0, -1 }) do
+    frames[#frames + 1] = { { SKULL, dx, 0 }, { TEAR, 5 + dx, 11 + i }, { TEAR, 22 + dx, 11 + i } }
+  end
+  anim("sub", "icant", 0.09, frames)
+end
+
+-- banana cat: cat in a banana suit, sad eyes, tears grow
+do
+  local hood = blank(SIZE, SIZE)
+  for y = 3, 17 do
+    local inset = 0
+    if y == 3 or y == 17 then inset = 3 elseif y == 4 or y == 16 then inset = 1 end
+    for x = 5 + inset, 26 - inset do setCell(hood, x, y, "y") end
+  end
+  for y = 18, 26 do
+    local inset = 0
+    if y >= 25 then inset = y - 24 end
+    for x = 8 + inset, 23 - inset do setCell(hood, x, y, "y") end
+  end
+  for y = 0, 2 do setCell(hood, 15, y, "G"); setCell(hood, 16, y, "G") end
+  outline(hood)
+  local frames = {}
+  for i = 1, 4 do
+    local t = {}
+    for k = 1, i * 2 do t[k] = "b" end
+    frames[#frames + 1] = { { hood, 0, 0 }, { CAT_HEAD, 0, 3 }, { EYES_SAD, 9, 9 }, { MOUTH_FROWN, 15, 13 }, { t, 11, 12 }, { t, 19, 12 } }
+  end
+  anim("sub", "banana", 0.15, frames)
+end
+
+-- tralalero tralala: shark in sneakers, walking
+local SHARK = {
+  "..............oo..........",
+  ".............oBbo.........",
+  "............oBBbbo........",
+  "...........oBBbbbbo....oo.",
+  "....ooooooBBBbbbbbboooBBo.",
+  "..ooBBBBBBBBbbbbbbbbbboo..",
+  ".oBBbbbbbbbbbbbbbbbbbbbbo.",
+  "oBbbbkbbbbbbbbbbbbbbbbbbbo",
+  "obbbbbbbbbbbbbbbbbbbbbbbbo",
+  "owwwwwwwwwwwwwwwwwwwwbbbbo",
+  ".oMwMwMwMwMwwwwwwwwwbbo...",
+  "..oMMMMMMMMwwwwwwwwwbo....",
+  "...oooooooowwwwwwwwoo.....",
+  "...........oooooooo.......",
+}
+local LEG = { ".obo.", ".obo.", "oWWWo", "oRRRo", "ooooo" }
+do
+  local frames = {}
+  for i, s in ipairs({ { 0, 14, 12, 14 }, { 1, 12, 14, 12 }, { 0, 14, 12, 14 }, { 1, 12, 14, 12 } }) do
+    frames[#frames + 1] = { { SHARK, 1 + s[1], 1 }, { LEG, 4, s[2] }, { LEG, 11, s[3] }, { LEG, 18, s[4] } }
+  end
+  anim("sub", "shark", 0.12, frames)
+end
+
+-- bombardiro crocodilo: croc plane bobs and drops a bomb
+local CROCPLANE = {
+  "......................ooo.",
+  ".....................oVVVo",
+  "....................oVVVVo",
+  "..oooooooooooooooooooVVVVo",
+  ".oggggggoVVVVVVVVVVVVVVVVo",
+  "ogggkggggoVVVVVVVVVVVVVVo.",
+  "oggggggggoVVVVVVVVVVVVVVo.",
+  "owMwMwMwMoVVVVVVVVVVVVVo..",
+  "ogggggggggooooooooooooo...",
+  ".ooooooooo.oVVVVVVVVo.....",
+  "...........ooooooooo......",
+}
+local BOMB = { ".o.", "oko", "oko", ".o." }
+anim("sub", "croc", 0.12, {
+  { { CROCPLANE, 1, 4 }, { BOMB, 14, 16 } },
+  { { CROCPLANE, 1, 5 }, { BOMB, 14, 19 } },
+  { { CROCPLANE, 1, 4 }, { BOMB, 14, 22 } },
+  { { CROCPLANE, 1, 3 }, { BOMB, 14, 25 } },
+})
+
+-- tung tung tung sahur: log with a bat
+local LOG = { ".oooooooo." }
+for r = 1, 22 do
+  local row = "oTTTTTTTTo"
+  if r == 2 or r == 10 or r == 18 then row = "oTtTTTTTto" end
+  if r == 5 or r == 6 then row = "oTTkTTTkTo" end
+  if r == 8 then row = "oTTkkkkTTo" end
+  LOG[#LOG + 1] = row
+end
+LOG[#LOG + 1] = ".oooooooo."
+local BAT_V = { ".oo." }
+for _ = 1, 9 do BAT_V[#BAT_V + 1] = "otto" end
+BAT_V[#BAT_V + 1] = "oyyo"; BAT_V[#BAT_V + 1] = "oyyo"; BAT_V[#BAT_V + 1] = ".oo."
+local BAT_H = { ".ooooooooooo.", "oyyttttttttto", "oyyttttttttto", ".ooooooooooo." }
+local ARM = { "oTTo", "oTTo" }
+anim("sub", "sahur", 0.12, {
+  { { LOG, 9, 2 }, { ARM, 18, 11 }, { BAT_V, 21, 0 } },
+  { { LOG, 10, 2 }, { ARM, 19, 11 }, { BAT_V, 22, 1 } },
+  { { LOG, 9, 2 }, { ARM, 5, 14 }, { BAT_H, 0, 21 } },
+  { { LOG, 9, 3 }, { ARM, 5, 15 }, { BAT_H, 0, 22 } },
+})
+
+-- ballerina cappuccina: coffee cup with a tutu, twirls
+local CUP_B = {
+  "..oooooooooooo..",
+  ".owwwwwwwwwwwwo.",
+  ".oTTTTTTTTTTTTo.",
+  "oTTTTTTTTTTTTTTo",
+  "oWWWWWWWWWWWWWWo",
+  ".oWWWWWWWWWWWWo.",
+  ".oWWkWWWWWWkWWo.",
+  ".oWWkWWWWWWkWWo.",
+  ".oWWWWWWWWWWWWo.",
+  ".oWWWWWppWWWWWo.",
+  "..oWWWWWWWWWWo..",
+  "..oooooooooooo..",
+}
+local HANDLE = { "ooo", "oWo", "oWo", "ooo" }
+local TUTU_WIDE = { "...oooooooooooooooooo...", ".oppppppppppppppppppppo.", "oppppppppppppppppppppppo", ".oooooooooooooooooooooo." }
+local TUTU_MID = { ".....oooooooooooooo.....", "...oppppppppppppppppo...", "..opppppppppppppppppo...", "...oooooooooooooooooo..." }
+local TUTU_NARROW = { ".......oooooooooooo.....", ".....oppppppppppppo.....", ".....oppppppppppppo.....", ".....oooooooooooooo....." }
+local LEGS_B = { "oso..oso", "oso..oso", "oso..oso", "oko..oko", "ooo..ooo" }
+anim("sub", "cappuccina", 0.12, {
+  { { CUP_B, 6, 3 }, { HANDLE, 21, 6 }, { TUTU_WIDE, 2, 15 }, { LEGS_B, 10, 19 } },
+  { { CUP_B, 6, 2 }, { HANDLE, 21, 5 }, { TUTU_MID, 2, 14 }, { LEGS_B, 10, 18 } },
+  { { CUP_B, 6, 3 }, { HANDLE, 21, 6 }, { TUTU_NARROW, 2, 15 }, { LEGS_B, 10, 19 } },
+  { { CUP_B, 6, 2 }, { HANDLE, 21, 5 }, { TUTU_MID, 2, 14 }, { LEGS_B, 10, 18 } },
+})
+
+-- aura farming: cool cat, +1000 AURA floats up with sparkles
+do
+  local frames = {}
+  -- head sits low, "+1000" then "AURA" float up through the empty top rows
+  for i = 1, 8 do
+    local f = { { CAT_HEAD, 0, 13 }, { SHADES_S, 8, 19 } }
+    if i <= 4 then f[#f + 1] = { badge3("+1000"), 2, 12 - i * 3 } else f[#f + 1] = { badge3("AURA"), 5, 12 - (i - 4) * 3 } end
+    f[#f + 1] = { SPARK_S, (i * 7) % 25, 14 + (i * 5) % 12 }
+    frames[#frames + 1] = f
+  end
+  anim("sub", "aura", 0.12, frames)
+end
+
+-- sleep: eyes shut, Z rises
+do
+  local frames = {}
+  local zs = { { 22, 6 }, { 24, 2 }, { 26, -2 } }
+  for i = 1, 4 do
+    local f = { { CAT_HEAD, 0, 8 }, { EYES_LINE, 9, 14 } }
+    for k = 1, math.min(i, 3) do f[#f + 1] = { badge3("Z"), zs[k][1], zs[k][2] + (4 - i) * 2 } end
+    frames[#frames + 1] = f
+  end
+  anim("sub", "sleep", 0.2, frames)
+end
+
+-- sweat: scared eyes, drop falls
+do
+  local frames = {}
+  for i = 1, 4 do
+    frames[#frames + 1] = { { CAT_HEAD, 0, 4 }, { EYES_SCARED, 9, 10 }, { MOUTH_FLAT, 15, 14 }, { DROP, 23, 4 + i * 3 } }
+  end
+  anim("sub", "sweat", 0.12, frames)
+end
+
+-- clap: paws come together, spark on contact
+anim("sub", "clap", 0.1, {
+  { { HAND_UP, 1, 6 }, { mirror(HAND_UP), 19, 6 }, { badge3("CLAP"), 5, 18 } },
+  { { HAND_UP, 5, 5 }, { mirror(HAND_UP), 15, 5 }, { badge3("CLAP"), 5, 18 } },
+  { { HAND_UP, 7, 5 }, { mirror(HAND_UP), 13, 5 }, { SPARK_S, 12, 0 }, { SPARK_S, 2, 2 }, { SPARK_S, 23, 2 }, { badge3("CLAP"), 5, 18 } },
+  { { HAND_UP, 5, 5 }, { mirror(HAND_UP), 15, 5 }, { badge3("CLAP"), 5, 18 } },
+})
+
+-- pray: paws together, sparkle blinks
+anim("sub", "pray", 0.25, {
+  { { CAT_HEAD, 0, 1 }, { HAND_UP, 6, 17 }, { mirror(HAND_UP), 14, 17 }, { SPARK_S, 2, 3 } },
+  { { CAT_HEAD, 0, 1 }, { HAND_UP, 6, 17 }, { mirror(HAND_UP), 14, 17 }, { SPARK_S, 23, 6 } },
+})
+
+-- modcheck: eyes dart left and right
+anim("sub", "modcheck", 0.15, {
+  { { CAT_HEAD, 0, 4 }, { EYES_LEFT, 9, 10 }, { badge3("?"), 2, 0 } },
+  { { CAT_HEAD, 0, 4 }, { EYES_OPEN, 9, 10 } },
+  { { CAT_HEAD, 0, 4 }, { EYES_RIGHT, 9, 10 }, { badge3("?"), 21, 0 } },
+  { { CAT_HEAD, 0, 4 }, { EYES_OPEN, 9, 10 } },
+})
+
+-- cooked: pan on fire
+local PAN = { "..oooooooooooooooo......", ".okkkkkkkkkkkkkkkkoVVVVo", ".okkkkkkkkkkkkkkkkoVVVVo", "..oooooooooooooooo.oooo." }
+local FLAME_A = {
+  "......y..........",
+  ".....OyO....y....",
+  "....OyyyO..OyO...",
+  "...OyyyyyOOyyyO..",
+  "..OyyyyyyyyyyyyO.",
+  "..OyyyyyyyyyyyyO.",
+  ".OOyyyyyyyyyyyyOO",
+}
+local FLAME_B = {
+  "..y.........y....",
+  ".OyO.......OyO...",
+  ".OyyO.....OyyO...",
+  "..OyyyO..OyyyyO..",
+  "..OyyyyyOOyyyyyO.",
+  ".OyyyyyyyyyyyyyyO",
+  ".OOOyyyyyyyyyyOO.",
+}
+anim("sub", "cooked", 0.1, {
+  { { FLAME_A, 5, 9 }, { PAN, 2, 16 }, { badge3("COOKED"), 1, 0 } },
+  { { FLAME_B, 5, 9 }, { PAN, 2, 16 }, { badge3("COOKED"), 1, 0 } },
+  { { FLAME_A, 6, 10 }, { PAN, 2, 16 }, { badge3("COOKED"), 1, 0 } },
+  { { FLAME_B, 4, 9 }, { PAN, 2, 16 }, { badge3("COOKED"), 1, 0 } },
+})
+
+-- baked potato with ski goggles
+local POTATO = {
+  "......oooooooooo......",
+  "....ooTTTTTTTTTToo....",
+  "...oTTTTTTTTTTTTTTo...",
+  "..oTTTTTTTTTTTTTTTTo..",
+  ".oToooooooooooooooooTo",
+  ".oTokOOOOOOkkOOOOOOkTo",
+  ".oTokOwOOOOkkOOwOOOkTo",
+  ".oTokOOOOOOkkOOOOOOkTo",
+  ".oTTkkkkkkkkkkkkkkkTTo",
+  ".oTTTTTTTTTTTTTTTTTTTo",
+  ".oTTTTTTtTTTTTTTtTTTTo",
+  ".oTTTTTTTkTTTTkTTTTTTo",
+  ".oTTTTTTTTkkkkTTTTTTTo",
+  "..oTTTtTTTTTTTTTtTTTo.",
+  "..oTTTTTTTTTTTTTTTTTo.",
+  "...oTTTTTTTTTTTTTTTo..",
+  "....ooTTTTTTTTTToo....",
+  "......oooooooooo......",
+}
+local STEAM = { "w..w", ".ww.", "w..w" }
+anim("sub", "potato", 0.15, {
+  { { POTATO, 3, 6 }, { STEAM, 8, 1 } },
+  { { POTATO, 3, 7 }, { STEAM, 9, 0 } },
+  { { POTATO, 3, 8 }, { STEAM, 15, 1 } },
+  { { POTATO, 3, 7 }, { STEAM, 16, 0 } },
+})
+
+-- sadge: one tear falls
+do
+  local frames = {}
+  for i = 1, 4 do
+    frames[#frames + 1] = { { CAT_HEAD, 0, 4 }, { EYES_SAD, 9, 10 }, { MOUTH_FROWN, 15, 14 }, { TEAR, 11, 11 + i * 3 } }
+  end
+  anim("sub", "sadge", 0.15, frames)
 end
 
 -- render ----------------------------------------------------------------------

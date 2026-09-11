@@ -37,7 +37,7 @@ $py = @"
 from PIL import Image
 import glob, os
 out = r'$out'
-cell, gap = 112, 16
+cell, gap, per = 112, 16, 8
 rows = []
 for g in ['follower', 'sub']:
     files = sorted(glob.glob(os.path.join(out, g, '*-112.png'))) + sorted(glob.glob(os.path.join(out, g, '*-anim-112.gif')))
@@ -46,7 +46,8 @@ for g in ['follower', 'sub']:
         im = Image.open(f)
         im.seek(0)
         ims.append(im.convert('RGBA'))
-    rows.append(ims)
+    for i in range(0, len(ims), per):
+        rows.append(ims[i:i + per])
 cols = max(len(r) for r in rows)
 sheet = Image.new('RGBA', (gap + cols * (cell + gap), gap + len(rows) * (cell + gap)), (232, 228, 220, 255))
 for ri, r in enumerate(rows):
