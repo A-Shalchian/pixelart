@@ -20,7 +20,7 @@ $bust = "$sources\arash-character-bust.aseprite"
 $light = "$sources\arash-character-bust-light.aseprite"
 $idle = "$sources\arash-character-idle.aseprite"
 $walk = "$sources\arash-character-walk.aseprite"
-foreach ($f in @($bust, $light, $idle, $walk)) { if (-not (Test-Path $f)) { "missing $f, stopping"; exit 1 } }
+foreach ($f in @($bust, $light, $idle, $walk, "$sources\arash-character-idle-big.aseprite", "$sources\arash-character-walk-big.aseprite")) { if (-not (Test-Path $f)) { "missing $f, stopping"; exit 1 } }
 
 "== exports"
 Remove-Item "$out\*.png", "$out\*.gif" -Force -ErrorAction SilentlyContinue
@@ -29,7 +29,7 @@ Ase @("-b", "`"$bust`"", "--scale", "8", "--save-as", "`"$out\bust@8x.png`"") | 
 Ase @("-b", "`"$light`"", "--scale", "8", "--save-as", "`"$out\bust-light@8x.png`"") | Out-Null
 # Aseprite writes the 16 frames of each animation as single PNGs, Pillow assembles the sheets and the preview GIFs
 $frames = "$root\work\character-frames"
-foreach ($anim in @("idle", "walk")) {
+foreach ($anim in @("idle", "walk", "idle-big", "walk-big")) {
     New-Item -ItemType Directory -Force "$frames\$anim" | Out-Null
     Remove-Item "$frames\$anim\*.png" -Force -ErrorAction SilentlyContinue
     Ase @("-b", "`"$sources\arash-character-$anim.aseprite`"", "--save-as", "`"$frames\$anim\f.png`"") | Out-Null
@@ -40,7 +40,7 @@ from PIL import Image
 out = r'$out'
 src = r'$frames'
 dirs = ['front', 'back', 'left', 'right']
-for anim in ['idle', 'walk']:
+for anim in ['idle', 'walk', 'idle-big', 'walk-big']:
     frames = [Image.open(f'{src}/{anim}/f{i}.png').convert('RGBA') for i in range(1, 17)]
     fw, fh = frames[0].size
     sheets = []

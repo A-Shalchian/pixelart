@@ -11,6 +11,7 @@ Pixel version of Arash, drawn from the portfolio photos: dark wavy hair worn dow
 - `assets\character\idle-4dir-sheet.png` 80x128, the four sheets stacked, rows front, back, left, right. `idle-4dir-sheet@6x.png` same at 6x.
 - `assets\character\idle-4dir.gif` 6x preview on a light background cycling the four directions, 8 fps, gallery only.
 - `assets\character\walk-front-sheet.png`, `walk-back-sheet.png`, `walk-left-sheet.png`, `walk-right-sheet.png` 80x32 walk sheets, four 20x32 frames each: contact, pass, contact (other leg), pass. `walk-4dir-sheet.png` 80x128 stacked the same way, `walk-4dir-sheet@6x.png`, `walk-4dir.gif` preview.
+- Big set, 32x48 frames, same layout and names with `-big`: `assets\character\idle-big-4dir-sheet.png` (128x192), `walk-big-4dir-sheet.png`, per direction sheets `idle-big-front-sheet.png` and so on, 6x previews, GIFs. Drawn from the bust, arms have a clear column between them and the torso. Candidate to replace the 20x32 set in the portfolio world once approved.
 - `sources\arash-character-bust.aseprite`, `sources\arash-character-bust-light.aseprite`, `sources\arash-character-idle.aseprite` (16 frames, tags front, back, left, right), `sources\arash-character-walk.aseprite` (same layout, walk frames).
 
 ## Re-render
@@ -23,6 +24,9 @@ powershell -ExecutionPolicy Bypass -File .\tools\character.ps1
 Runs `tools\character.lua` in Aseprite, exports the 16 idle frames to `work\character-frames\`, then Pillow assembles the sheets and the GIF. Takes a few seconds. Look at `assets\character\bust@8x.png` and `idle-4dir-sheet@6x.png` after each change.
 
 ## How the drawing works
+
+Big sprite (`BIG_FRONT`, `BIG_BACK`, `BIG_RIGHT`, 32 cells per row, 48 rows, row 48 empty): rows 1 to 9 hair top, 10 fringe with skin gaps, 11 strand tips, 12 brows (`H3` each), 13 to 14 eyes (`e3`, then `e1 w1 S1`), 15 cheeks with ear shade, 16 nose (`S2`) and cheek light (`l1`), 18 to 19 mouth, 20 chin light, 21 jaw underside, 22 neck between the mullet tips (no gap), 23 to 25 collar, shoulders and chain, 26 to 38 torso columns 10 to 23 and arms columns 5 to 8 and 25 to 28 with column 9 and 24 empty, 39 to 44 legs, 45 to 46 shoes. `BIG_FRONT_BLINK` and `BIG_RIGHT_BLINK` replace rows 13 and 14. `BIG_TORSO_LAST` is 36. Walk overrides `BIG_WALK_FRONT_A/C` (rows 30 to 47) and `BIG_WALK_RIGHT_A/C` (rows 30 to 47). `exportAnim`, `idleSets` and `walkSets` at the bottom build both sizes from the same code.
+
 
 Everything is in `tools\character.lua`:
 
