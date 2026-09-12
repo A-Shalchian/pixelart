@@ -135,6 +135,7 @@
     <button data-tab="screens">STREAM SCREENS</button>
     <button data-tab="character">CHARACTER</button>
     <button data-tab="stream">STREAM PACK</button>
+    <button data-tab="mikey">MIKEY</button>
   </nav>
 </header>
 <main>
@@ -297,6 +298,40 @@
         </script>
       </div>
     </div>
+  </section>
+
+  <section class="tab" id="tab-mikey">
+    <h2>MIKEY</h2>
+    <p class="small">Pixel Mikey, drawn in <code>tools/mikey.lua</code> from the Telegram photos, for the video where he learns AI. Re-render with <code>tools/mikey.ps1</code>. Notes in <a href="prompts/mikey.md">prompts/mikey.md</a>. Transparent PNGs at 1x, 8x and 16x in <code>assets/mikey/</code>, drop the 8x or 16x on the Premiere timeline.</p>
+    <div class="character">
+      <div class="box light" style="grid-column: 1 / -1">
+        <h3>MOODS 48x48</h3>
+        <div class="row" id="mikey-moods" style="gap:18px;flex-wrap:wrap;align-items:flex-start"></div>
+        <div class="small cap">normal, confused, thinking, idea, happy, sleeping. Shown at 4x.</div>
+      </div>
+      <div class="box light">
+        <h3>LYING IDLE 48x28</h3>
+        <img class="pixel" src="assets/mikey/mikey-lying@8x.gif" width="384" height="224" alt="Mikey lying, breathing, tail wag, blink">
+        <div class="small cap">4 frames, 4 fps: breathe, tail up and down, blink. <a href="assets/mikey/mikey-lying@8x.gif" download>GIF 8x</a>, <a href="assets/mikey/mikey-lying-sheet.png" download>sheet 1x</a>, <a href="assets/mikey/mikey-lying-sheet@8x.png" download>sheet 8x</a>.</div>
+      </div>
+      <div class="box light">
+        <h3>PREVIEW SHEET</h3>
+        <img class="pixel" src="assets/mikey/preview.png" alt="Mikey preview sheet" style="max-width:100%;height:auto">
+      </div>
+    </div>
+    <script>
+      (function () {
+        const moods = ["normal", "confused", "thinking", "idea", "happy", "sleeping"];
+        const box = document.getElementById("mikey-moods");
+        for (const m of moods) {
+          const d = document.createElement("div");
+          d.style.textAlign = "center";
+          d.innerHTML = '<img class="pixel" src="assets/mikey/mikey-' + m + '@8x.png" alt="' + m + '" style="width:192px;height:192px;display:block"><div class="small" style="margin-top:4px">' + m +
+            ' &middot; <a href="assets/mikey/mikey-' + m + '@8x.png" download>8x</a> <a href="assets/mikey/mikey-' + m + '@16x.png" download>16x</a></div>';
+          box.appendChild(d);
+        }
+      })();
+    </script>
   </section>
 </main>
 <script src="web/manifest.js"></script>

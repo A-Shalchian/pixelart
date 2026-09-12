@@ -14,6 +14,7 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 - Stinger: `prompts\stinger.md`. `tools\stinger.ps1 -Theme night|day` renders `tools\stinger.lua`, writes WebM and MOV with alpha plus a demo MP4 to `assets\stinger\`. Check frames in `work\check\`.
 - Alerts: `prompts\alerts.md`. Browser page `web\alerts\alert.html`, runner `web\js\alert.js`. Demo with `?demo=1&bg=2a3a2a`.
 - Emotes: `prompts\emotes.md`. Meme emotes in `tools\memes.lua`, render with `tools\memes.ps1`, PNG and GIF in `assets\emotes\follower\` and `assets\emotes\sub\`, look at `assets\emotes\preview.png`. Original drawings of meme ideas only, no copied images, no real faces (Twitch rejects both). Propose new ones with the meme source before drawing, the user approves first. The old face set lives in `assets\emotes\face\` (`tools\emotes.lua`, `emotes.ps1`).
+- Mikey (the user's dog): `prompts\mikey.md`. Code-built head in `tools\mikey.lua`, render with `tools\mikey.ps1`, PNGs at 1x, 8x, 16x plus lying GIF in `assets\mikey\`, look at `assets\mikey\preview.png`. Photos were in `Downloads\Telegram Desktop\photo_*_2026-09-11_*.jpg`.
 - Portfolio ideas: `prompts\portfolio-pixel-art.md` is a proposal for the user's site (repo `Desktop\portfolio`, shalchian.dev). Do not touch that repo unless asked.
 - After any change: run `tools\manifest.ps1` (build.ps1 does it), commit, push to `origin main`. The user allowed pushing. Pages rebuilds in about a minute.
 
@@ -43,6 +44,7 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 assets/intros/     base intro MP4s, arash-<design>-<theme>-<orient>.mp4
 assets/character/  bust and idle sprites
 assets/stinger/    stinger webm (OBS), mov (Premiere), demo mp4
+assets/mikey/      pixel Mikey, six moods and lying idle
 assets/emotes/     twitch emotes, follower/ and sub/ (memes, png + anim gif), face/ (old set), three sizes each, preview.png
 sources/           .aseprite files
 videos/            per video renders with titles
