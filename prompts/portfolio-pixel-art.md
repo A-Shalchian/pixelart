@@ -4,7 +4,7 @@ Proposal. Row 1 (hero bust) is built as of 2026-09-10: `portfolio\public\pixelu
 
 ## The site
 
-Repo `C:\Users\ryand\Desktop\portfolio` (GitHub A-Shalchian/pfolio), live at shalchian.dev on Vercel. The other candidate, `Desktop\vy\my-portfolio`, is someone else's Next.js repo, ignored.
+Repo `C:\Users\ryand\Desktop\portfolio` (GitHub A-Shalchian/pfolio), live at itsarash.dev on Vercel. The other candidate, `Desktop\vy\my-portfolio`, is someone else's Next.js repo, ignored.
 Vite 8, React 19, TypeScript, Framer Motion, dnd-kit, Phaser 4. Plain CSS files per component, Virgil hand-drawn font, light and dark theme through CSS variables, accent purple `#863bff`.
 A macOS style desktop: splash typewriter, hero (draggable photo plus bio), desktop folders, dock, windows (projects, work, education, contact, blog, browser, github, about, achievements, settings, trash), plus two full page routes: `/world` (Phaser pixel town with Kenney tiles, interiors, minimap) and `/sprite` (sprite lab for the custom character).
 
@@ -80,7 +80,7 @@ Build: rows of characters in a Lua table like the ARASH glyphs, palette keyed by
 
 ## Problems noticed while reading
 
-- `index.html` and the JSON-LD point to `https://shalchian.dev/og-image.png`, but `public/` has no `og-image.png`. Link previews on X, LinkedIn, Discord show nothing. Row 13 fixes it.
+- `index.html` and the JSON-LD point to `https://itsarash.dev/og-image.png`, but `public/` has no `og-image.png`. Link previews on X, LinkedIn, Discord show nothing. Row 13 fixes it.
 - `apple-touch-icon` points at an SVG. iOS ignores SVG there and shows a screenshot instead. Needs a 180x180 PNG.
 - No 404 route. `vercel.json` only rewrites `/world` and `/sprite`, so any other path gets the Vercel default 404 page.
 - `README.md` is still the Vite template.

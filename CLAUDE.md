@@ -15,7 +15,7 @@ Asset library and prompt manager for the user's 2D pixel art: YouTube intro vide
 - Alerts: `prompts\alerts.md`. Browser page `web\alerts\alert.html`, runner `web\js\alert.js`. Demo with `?demo=1&bg=2a3a2a`.
 - Emotes: `prompts\emotes.md`. Meme emotes in `tools\memes.lua`, render with `tools\memes.ps1`, PNG and GIF in `assets\emotes\follower\` and `assets\emotes\sub\`, look at `assets\emotes\preview.png`. Original drawings of meme ideas only, no copied images, no real faces (Twitch rejects both). Propose new ones with the meme source before drawing, the user approves first. The old face set lives in `assets\emotes\face\` (`tools\emotes.lua`, `emotes.ps1`).
 - Mikey (the user's dog): `prompts\mikey.md`. Code-built head in `tools\mikey.lua`, render with `tools\mikey.ps1`, PNGs at 1x, 8x, 16x plus lying GIF in `assets\mikey\`, look at `assets\mikey\preview.png`. Photos were in `Downloads\Telegram Desktop\photo_*_2026-09-11_*.jpg`.
-- Portfolio ideas: `prompts\portfolio-pixel-art.md` is a proposal for the user's site (repo `Desktop\portfolio`, shalchian.dev). Do not touch that repo unless asked.
+- Portfolio ideas: `prompts\portfolio-pixel-art.md` is a proposal for the user's site (repo `Desktop\portfolio`, itsarash.dev). Do not touch that repo unless asked.
 - After any change: run `tools\manifest.ps1` (build.ps1 does it), commit, push to `origin main`. The user allowed pushing. Pages rebuilds in about a minute.
 
 ## Rules the user set (do not change without asking)
